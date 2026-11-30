@@ -98,6 +98,22 @@ export type Translation = {
   invalidStorage: string
   readStorageError: string
   pngNoBoard: string
+  imageDialogIntro: string
+  imageChoiceLabel: string
+  sharePortrait: string
+  sharePortraitDescription: string
+  shareSquare: string
+  shareSquareDescription: string
+  shareStory: string
+  shareStoryDescription: string
+  shareScreen: string
+  shareScreenDescription: string
+  shareShowProgress: string
+  imageSave: string
+  imageShare: string
+  shareProgress: (percent: number) => string
+  shareBrand: string
+  shareSuccess: string
   pngSuccess: string
   pngError: (message: string) => string
   backupSuccess: string
@@ -182,7 +198,7 @@ export const translations: Record<Language, Translation> = {
     languageLabel: '언어 선택',
     focusMode: '포커스 모드',
     showAll: '전체 보기',
-    pngDownload: '보드 PNG 다운로드',
+    pngDownload: '이미지 저장·공유',
     backupDownload: 'JSON 백업 다운로드 (전체 보드)',
     backupRestore: 'JSON 백업 복원',
     backupFile: 'JSON 백업 파일 선택',
@@ -284,6 +300,22 @@ export const translations: Record<Language, Translation> = {
     invalidStorage: '저장된 데이터 형식이 올바르지 않아 기본 보드를 열었어요.',
     readStorageError: '저장 데이터를 읽지 못해 기본 보드를 열었어요.',
     pngNoBoard: '보드를 이미지로 만들지 못했어요.',
+    imageDialogIntro: '보드 전체를 SNS에 올리기 좋은 크기의 이미지 한 장으로 만들어요. 휴대폰에서는 바로 공유할 수 있어요.',
+    imageChoiceLabel: '이미지 형식',
+    sharePortrait: 'SNS 세로 (4:5)',
+    sharePortraitDescription: '인스타그램 피드에서 가장 크게 보여요. 1080×1350',
+    shareSquare: '정사각형 (1:1)',
+    shareSquareDescription: '대부분의 SNS 피드에 맞아요. 1080×1080',
+    shareStory: '스토리 (9:16)',
+    shareStoryDescription: '스토리처럼 휴대폰 전체 화면에 맞아요. 1080×1920',
+    shareScreen: '화면 그대로',
+    shareScreenDescription: '지금 보이는 보드를 그대로 PNG로 저장해요. 포커스 모드에서는 보고 있는 블록만 저장돼요.',
+    shareShowProgress: '달성률과 체크 표시 넣기',
+    imageSave: '저장하기',
+    imageShare: '공유하기',
+    shareProgress: (percent) => `달성률 ${percent}%`,
+    shareBrand: '나인그리드',
+    shareSuccess: '공유용 이미지를 만들었어요.',
     pngSuccess: '보드 PNG 이미지를 다운로드했어요.',
     pngError: (message) =>
       message
@@ -375,7 +407,7 @@ export const translations: Record<Language, Translation> = {
     languageLabel: 'Select language',
     focusMode: 'Focus',
     showAll: 'Show all',
-    pngDownload: 'Download board PNG',
+    pngDownload: 'Save or share image',
     backupDownload: 'Download JSON backup (all boards)',
     backupRestore: 'Restore JSON backup',
     backupFile: 'Choose JSON backup file',
@@ -478,6 +510,22 @@ export const translations: Record<Language, Translation> = {
     invalidStorage: 'Saved data is invalid. The default board was opened.',
     readStorageError: 'Could not read saved data. The default board was opened.',
     pngNoBoard: 'Could not create an image of the board.',
+    imageDialogIntro: 'Turn the whole board into one image sized for social media. On phones you can share it right away.',
+    imageChoiceLabel: 'Image format',
+    sharePortrait: 'Social portrait (4:5)',
+    sharePortraitDescription: 'Shows largest in an Instagram feed. 1080×1350',
+    shareSquare: 'Square (1:1)',
+    shareSquareDescription: 'Fits most social feeds. 1080×1080',
+    shareStory: 'Story (9:16)',
+    shareStoryDescription: 'Fills a full phone screen, like stories. 1080×1920',
+    shareScreen: 'As shown on screen',
+    shareScreenDescription: 'Saves the board exactly as you see it as a PNG. In focus mode, only the block you are viewing is saved.',
+    shareShowProgress: 'Include progress and check marks',
+    imageSave: 'Save',
+    imageShare: 'Share',
+    shareProgress: (percent) => `${percent}% done`,
+    shareBrand: 'NineGrid',
+    shareSuccess: 'Share image created.',
     pngSuccess: 'Board PNG downloaded.',
     pngError: (message) =>
       message ? `Could not create PNG: ${message}` : 'Could not create PNG.',
@@ -568,7 +616,7 @@ export const translations: Record<Language, Translation> = {
     languageLabel: '言語を選択',
     focusMode: 'フォーカス',
     showAll: '全体表示',
-    pngDownload: 'ボードをPNGで保存',
+    pngDownload: '画像を保存・共有',
     backupDownload: 'JSONバックアップを保存（全ボード）',
     backupRestore: 'JSONバックアップを復元',
     backupFile: 'JSONバックアップファイルを選択',
@@ -670,6 +718,22 @@ export const translations: Record<Language, Translation> = {
     invalidStorage: '保存データの形式が正しくないため、初期ボードを開きました。',
     readStorageError: '保存データを読み込めないため、初期ボードを開きました。',
     pngNoBoard: 'ボードを画像にできませんでした。',
+    imageDialogIntro: 'ボード全体をSNSに投稿しやすいサイズの画像1枚にします。スマートフォンではそのまま共有できます。',
+    imageChoiceLabel: '画像の形式',
+    sharePortrait: 'SNS縦長 (4:5)',
+    sharePortraitDescription: 'Instagramのフィードで一番大きく表示されます。1080×1350',
+    shareSquare: '正方形 (1:1)',
+    shareSquareDescription: 'ほとんどのSNSフィードに合います。1080×1080',
+    shareStory: 'ストーリー (9:16)',
+    shareStoryDescription: 'ストーリーのようにスマートフォンの全画面に合います。1080×1920',
+    shareScreen: '画面のまま',
+    shareScreenDescription: '今見えているボードをそのままPNGで保存します。フォーカスモードでは表示中のブロックだけが保存されます。',
+    shareShowProgress: '達成率とチェックを入れる',
+    imageSave: '保存する',
+    imageShare: '共有する',
+    shareProgress: (percent) => `達成率 ${percent}%`,
+    shareBrand: 'NineGrid',
+    shareSuccess: '共有用の画像を作成しました。',
     pngSuccess: 'ボードのPNG画像を保存しました。',
     pngError: (message) =>
       message ? `PNG画像を作成できませんでした: ${message}` : 'PNG画像を作成できませんでした。',
@@ -758,7 +822,7 @@ export const translations: Record<Language, Translation> = {
     languageLabel: '选择语言',
     focusMode: '专注模式',
     showAll: '显示全部',
-    pngDownload: '下载看板 PNG',
+    pngDownload: '保存或分享图片',
     backupDownload: '下载 JSON 备份（全部看板）',
     backupRestore: '恢复 JSON 备份',
     backupFile: '选择 JSON 备份文件',
@@ -860,6 +924,22 @@ export const translations: Record<Language, Translation> = {
     invalidStorage: '保存的数据格式无效，已打开默认看板。',
     readStorageError: '无法读取保存的数据，已打开默认看板。',
     pngNoBoard: '无法生成看板图片。',
+    imageDialogIntro: '把整个看板做成一张适合发布到社交媒体的图片。在手机上可以直接分享。',
+    imageChoiceLabel: '图片格式',
+    sharePortrait: '社交竖图 (4:5)',
+    sharePortraitDescription: '在 Instagram 动态中显示得最大。1080×1350',
+    shareSquare: '正方形 (1:1)',
+    shareSquareDescription: '适合大多数社交动态。1080×1080',
+    shareStory: '快拍 (9:16)',
+    shareStoryDescription: '像快拍一样铺满手机全屏。1080×1920',
+    shareScreen: '按屏幕原样',
+    shareScreenDescription: '把当前看到的看板原样保存为 PNG。在专注模式下只保存正在查看的区块。',
+    shareShowProgress: '显示达成率和勾选',
+    imageSave: '保存',
+    imageShare: '分享',
+    shareProgress: (percent) => `达成率 ${percent}%`,
+    shareBrand: 'NineGrid',
+    shareSuccess: '已生成分享图片。',
     pngSuccess: '看板 PNG 图片已下载。',
     pngError: (message) =>
       message ? `无法生成 PNG 图片：${message}` : '无法生成 PNG 图片。',

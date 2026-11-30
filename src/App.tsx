@@ -100,6 +100,12 @@ import {
   hasMovedEnough,
 } from './drag'
 import { buildPrintBlocks, getPrintTextSize, type PrintMode } from './print'
+import {
+  SHARE_FORMATS,
+  createShareImage,
+  readShareColors,
+  type ShareFormat,
+} from './share'
 import { createSnapshot, getBlockProgress, localDateKey, recordSnapshot } from './progress'
 import { BlockMeter, BlockProgressList, ProgressHistoryChart } from './ProgressPanels'
 import './App.css'
@@ -178,6 +184,16 @@ type DragPointer = {
   y: number
   started: boolean
 }
+
+// 휴대폰·태블릿에서 파일 공유(Web Share)를 쓸 수 있으면 이미지를 다운로드 대신 공유 창으로 보낸다.
+const isMobileOrTablet =
+  typeof navigator !== 'undefined' &&
+  (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+const canShareFiles =
+  isMobileOrTablet &&
+  typeof navigator.canShare === 'function' &&
+  typeof navigator.share === 'function'
 
 type MoreActionKey = 'png' | 'print' | 'backup' | 'restore' | 'install' | 'samples' | 'reset'
 
@@ -336,6 +352,10 @@ function App() {
   // 인쇄 / PDF 저장 대화상자 (#12)
   const printDialog = useRef<HTMLDialogElement>(null)
   const [printMode, setPrintMode] = useState<PrintMode>('current')
+  // 이미지 저장 대화상자 (#44): SNS용 형식 3가지 + 화면 그대로
+  const imageDialog = useRef<HTMLDialogElement>(null)
+  const [imageFormat, setImageFormat] = useState<ShareFormat | 'screen'>('portrait')
+  const [imageShowProgress, setImageShowProgress] = useState(true)
   // 홈 화면 설치와 새 버전 안내 (#6)
   // 블록마다 Tab으로 들어갈 칸(roving tabindex). 방향키로 옮기면 그 칸을 기억한다. (#9)
   const [activeCells, setActiveCells] = useState(INITIAL_ACTIVE_CELLS)
@@ -430,6 +450,7 @@ function App() {
         // 대화상자가 열려 있으면 뒤쪽 보드를 바꾸지 않는다.
         sampleDialog.current?.open ||
         printDialog.current?.open ||
+        imageDialog.current?.open ||
         moveDialog.current?.open ||
         boardsDialog.current?.open
       ) {
@@ -1046,7 +1067,7 @@ function App() {
     // 대화상자를 닫으면 이 버튼으로 돌아온다.
     closeMoreMenu(true)
     if (key === 'png') {
-      void downloadBoardPng()
+      openImageDialog()
     } else if (key === 'print') {
       openPrintDialog()
     } else if (key === 'backup') {
@@ -1152,53 +1173,84 @@ function App() {
     setBoardsMessage(message)
   }
 
-  async function downloadBoardPng() {
+  function openImageDialog() {
+    endTextEditSession()
+    openDialog(imageDialog.current)
+  }
+
+  function closeImageDialog() {
+    imageDialog.current?.close()
+  }
+
+  // 화면을 그대로 찍은 PNG. 포커스 모드에서는 보고 있는 블록만 찍는다.
+  async function createScreenPng(): Promise<Blob | null> {
     const frame = boardFrame.current
     const captureTarget = focusMode
       ? frame?.querySelector<HTMLElement>('.mandala-block')
       : frame
 
     if (!captureTarget) {
-      showNotice({ message: t.pngNoBoard, kind: 'error' })
-      return
+      return null
     }
 
+    const options = {
+      cacheBust: true,
+      pixelRatio: 2,
+      backgroundColor: getComputedStyle(document.documentElement)
+        .getPropertyValue('--page')
+        .trim(),
+      skipFonts: true,
+      style: { margin: '0', maxWidth: 'none' },
+    }
+    await toPng(captureTarget, options)
+    return toBlob(captureTarget, options)
+  }
+
+  // 이미지 저장 대화상자에서 고른 형식으로 PNG를 만들고, 휴대폰·태블릿은 공유 창을, 그 밖에는 다운로드를 연다.
+  async function saveImage() {
+    closeImageDialog()
     setIsExportingPng(true)
     setNotice(null)
     try {
-      const options = {
-        cacheBust: true,
-        pixelRatio: 2,
-        backgroundColor: theme === 'light' ? '#f4f5f1' : '#171d1b',
-        skipFonts: true,
-        style: { margin: '0', maxWidth: 'none' },
-      }
-      await toPng(captureTarget, options)
-      const blob = await toBlob(captureTarget, options)
+      const isScreen = imageFormat === 'screen'
+      const blob = isScreen
+        ? await createScreenPng()
+        : await createShareImage({
+            cells,
+            format: imageFormat,
+            showProgress: imageShowProgress,
+            colors: readShareColors(document.documentElement),
+            fontFamily: getComputedStyle(document.body).fontFamily,
+            labels: {
+              boardName: currentBoard.name,
+              progress: t.shareProgress,
+              brand: t.shareBrand,
+            },
+          })
+
       if (!blob) {
-        throw new Error('The browser did not create a PNG image.')
+        showNotice({ message: t.pngNoBoard, kind: 'error' })
+        return
       }
 
-      const file = new File([blob], `ninegrid-${todayStamp()}.png`, {
+      const successMessage = isScreen ? t.pngSuccess : t.shareSuccess
+      const suffix = isScreen ? '' : `-${imageFormat}`
+      const file = new File([blob], `ninegrid-${todayStamp()}${suffix}.png`, {
         type: 'image/png',
       })
-      const isMobileOrTablet =
-        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
-      if (
-        isMobileOrTablet &&
-        typeof navigator.canShare === 'function' &&
-        typeof navigator.share === 'function'
-      ) {
+      if (canShareFiles) {
         try {
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: 'NineGrid' })
-            showNotice({ message: t.pngSuccess, kind: 'success' })
+            showNotice({ message: successMessage, kind: 'success' })
             return
           }
-        } catch {
-          // A dismissed or unavailable share sheet falls back to downloading.
+        } catch (shareError) {
+          // 사용자가 공유 창을 닫았으면 아무것도 하지 않는다. 그 밖의 오류는 다운로드로 대신한다.
+          if (shareError instanceof DOMException && shareError.name === 'AbortError') {
+            return
+          }
         }
       }
 
@@ -1227,7 +1279,7 @@ function App() {
         link.remove()
       }
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
-      showNotice({ message: t.pngSuccess, kind: 'success' })
+      showNotice({ message: successMessage, kind: 'success' })
     } catch (error) {
       showNotice({
         message:
@@ -1779,7 +1831,7 @@ function App() {
             aria-label={t.pngDownload}
             className="icon-button toolbar-secondary"
             disabled={isExportingPng}
-            onClick={downloadBoardPng}
+            onClick={openImageDialog}
             title={t.pngDownload}
             type="button"
           >
@@ -2504,6 +2556,99 @@ function App() {
             </button>
             <button className="banner-button banner-button--primary" type="submit">
               {t.printConfirm}
+            </button>
+          </div>
+        </form>
+      </dialog>
+
+      {/* 이미지 저장·공유 (#44): SNS용 형식 3가지와 화면 그대로 */}
+      {/* 바깥(배경) 클릭으로 닫기는 마우스용 보조 동작이다. 키보드는 Esc와 닫기 버튼으로 닫는다. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+      <dialog
+        aria-labelledby="image-dialog-title"
+        className="sample-dialog"
+        onClose={restoreDialogFocus}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            closeImageDialog()
+          }
+        }}
+        ref={imageDialog}
+      >
+        <form
+          className="sample-dialog__body"
+          method="dialog"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void saveImage()
+          }}
+        >
+          <div className="sample-dialog__header">
+            <h2 id="image-dialog-title">{t.pngDownload}</h2>
+            <button
+              aria-label={t.cancel}
+              className="sample-dialog__close"
+              onClick={closeImageDialog}
+              title={t.cancel}
+              type="button"
+            >
+              <X aria-hidden="true" size={16} />
+            </button>
+          </div>
+          <p className="sample-dialog__intro">{t.imageDialogIntro}</p>
+
+          <fieldset className="sample-options">
+            <legend className="visually-hidden">{t.imageChoiceLabel}</legend>
+            {[
+              ...SHARE_FORMATS.map((format) => {
+                const labels = {
+                  portrait: [t.sharePortrait, t.sharePortraitDescription],
+                  square: [t.shareSquare, t.shareSquareDescription],
+                  story: [t.shareStory, t.shareStoryDescription],
+                } as const
+                return [format, ...labels[format]] as const
+              }),
+              ['screen', t.shareScreen, t.shareScreenDescription] as const,
+            ].map(([format, name, description]) => (
+              <label
+                className={`sample-option ${imageFormat === format ? 'is-selected' : ''}`}
+                key={format}
+              >
+                <input
+                  checked={imageFormat === format}
+                  name="image-format"
+                  onChange={() => setImageFormat(format)}
+                  type="radio"
+                  value={format}
+                />
+                <span className="sample-option__text">
+                  <span className="sample-option__name">{name}</span>
+                  <span className="sample-option__description">{description}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          <label className="image-dialog__toggle">
+            <input
+              checked={imageShowProgress}
+              disabled={imageFormat === 'screen'}
+              onChange={(event) => setImageShowProgress(event.target.checked)}
+              type="checkbox"
+            />
+            <span>{t.shareShowProgress}</span>
+          </label>
+
+          <div className="sample-dialog__actions">
+            <button className="banner-button" onClick={closeImageDialog} type="button">
+              {t.cancel}
+            </button>
+            <button
+              className="banner-button banner-button--primary"
+              disabled={isExportingPng}
+              type="submit"
+            >
+              {canShareFiles ? t.imageShare : t.imageSave}
             </button>
           </div>
         </form>

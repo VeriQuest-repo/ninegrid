@@ -631,6 +631,28 @@ button {
   line-height: 1.5;
 }
 
+/* 이미지 저장 대화상자의 '달성률과 체크 표시' 선택 (#44) */
+.image-dialog__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.image-dialog__toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.image-dialog__toggle:has(input:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
 .sample-options {
   display: grid;
   gap: 7px;
