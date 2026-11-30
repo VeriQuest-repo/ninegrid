@@ -9,7 +9,7 @@
 - 배포: https://ninegrid.veriquest.workers.dev/
 - 저장소: https://github.com/VeriQuest-repo/ninegrid
 - 프로젝트명(노션 '할 일'): `[나인그리드]`
-- 스택: React 19 + TypeScript (Vite), Tailwind CSS 4, lucide-react, html-to-image (PNG 저장), vite-plugin-pwa (앱 설치·오프라인), Vitest (단위 테스트), oxlint (린트)
+- 스택: React 19 + TypeScript (Vite), Tailwind CSS 4, lucide-react, html-to-image ('화면 그대로' PNG 저장. SNS용 이미지는 캔버스로 직접 그림, `src/share.ts`), vite-plugin-pwa (앱 설치·오프라인), Vitest (단위 테스트), oxlint (린트)
 - CI: `.github/workflows/ci.yml`
 
 ## 명령어
@@ -71,7 +71,7 @@
 - 키보드·스크린리더 사용 개선(방향키로 칸 이동, Tab으로 다음 블록, "보드로 바로 가기")
 - 실행 취소·다시 실행(최근 50번, 새로고침하면 기록 사라짐)
 - 예시 보드(건강·학습·커리어)
-- 보드 PNG 다운로드, 인쇄 / PDF 저장(현재 보드·빈 양식, A4 가로 한 장)
+- 이미지 저장·공유(SNS 세로 4:5·정사각형·스토리, 화면 그대로, 휴대폰은 바로 공유), 인쇄 / PDF 저장(현재 보드·빈 양식, A4 가로 한 장)
 - JSON 백업·복원(전체 보드)과 백업 알림
 - 앱으로 설치(PWA)와 오프라인 사용, 새 버전 안내(새로고침을 눌러야 적용)
 - 데이터는 서버에 보내지 않고 브라우저에만 저장(iOS 등에서는 설치한 앱과 브라우저의 저장 공간이 따로일 수 있음)
