@@ -99,6 +99,12 @@ export type Translation = {
   footerMessage: string
   footerSupport: string
   footerBrand: string
+  footerMadeBy: string
+  footerLinksLabel: string
+  footerBlog: string
+  footerInstagram: string
+  footerThreads: string
+  footerNewTab: string
   resetConfirm: string
   resetSuccess: string
   saveError: string
@@ -319,8 +325,14 @@ export const translations: Record<Language, Translation> = {
     legendLinked: '자동 연동 영역',
     legendAction: '클릭해 실천 완료',
     footerMessage: '작은 실천이 모여, 큰 변화를 만듭니다.',
-    footerSupport: '개발자에게 커피 후원하기',
+    footerSupport: '도움이 됐다면, 커피 한 잔',
     footerBrand: 'NINEGRID · by VERIQUEST',
+    footerMadeBy: 'Made by VeriQuest',
+    footerLinksLabel: '베리퀘스트 소식',
+    footerBlog: '베리퀘스트 블로그',
+    footerInstagram: '베리퀘스트 인스타그램',
+    footerThreads: '베리퀘스트 스레드',
+    footerNewTab: '새 탭에서 열림',
     resetConfirm: '지금 보드의 모든 칸을 비우고 빈 보드로 초기화할까요? 다른 보드는 그대로 남아요.',
     resetSuccess: '빈 보드로 초기화했어요.',
     saveError: '자동 저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.',
@@ -549,8 +561,14 @@ export const translations: Record<Language, Translation> = {
     legendLinked: 'Linked areas',
     legendAction: 'Click to complete an action',
     footerMessage: 'Small steps add up to meaningful change.',
-    footerSupport: 'Buy me a coffee',
+    footerSupport: 'Enjoying it? Buy me a coffee',
     footerBrand: 'NINEGRID · by VERIQUEST',
+    footerMadeBy: 'Made by VeriQuest',
+    footerLinksLabel: 'VeriQuest updates',
+    footerBlog: 'VeriQuest blog',
+    footerInstagram: 'VeriQuest on Instagram',
+    footerThreads: 'VeriQuest on Threads',
+    footerNewTab: 'opens in a new tab',
     resetConfirm: 'Clear every cell on the current board and reset it to blank? Your other boards stay as they are.',
     resetSuccess: 'The board has been reset to blank.',
     saveError: 'Could not save automatically. Check your browser storage.',
@@ -777,8 +795,14 @@ export const translations: Record<Language, Translation> = {
     legendLinked: '自動連動する分野',
     legendAction: 'クリックして完了',
     footerMessage: '小さな行動が集まり、大きな変化になります。',
-    footerSupport: '開発者にコーヒーを贈る',
+    footerSupport: '役に立ったら、コーヒーを一杯',
     footerBrand: 'NINEGRID · by VERIQUEST',
+    footerMadeBy: 'Made by VeriQuest',
+    footerLinksLabel: 'VeriQuestのお知らせ',
+    footerBlog: 'VeriQuestブログ',
+    footerInstagram: 'VeriQuestのInstagram',
+    footerThreads: 'VeriQuestのThreads',
+    footerNewTab: '新しいタブで開きます',
     resetConfirm: '表示中のボードのマスをすべて消して空に戻しますか？ほかのボードはそのまま残ります。',
     resetSuccess: '空のボードに戻しました。',
     saveError: '自動保存できませんでした。ブラウザーの保存容量を確認してください。',
@@ -1003,8 +1027,14 @@ export const translations: Record<Language, Translation> = {
     legendLinked: '自动关联领域',
     legendAction: '点击标记完成',
     footerMessage: '每一小步，都会汇成大改变。',
-    footerSupport: '请开发者喝杯咖啡',
+    footerSupport: '觉得有用？请喝杯咖啡',
     footerBrand: 'NINEGRID · by VERIQUEST',
+    footerMadeBy: 'Made by VeriQuest',
+    footerLinksLabel: 'VeriQuest 动态',
+    footerBlog: 'VeriQuest 博客',
+    footerInstagram: 'VeriQuest 的 Instagram',
+    footerThreads: 'VeriQuest 的 Threads',
+    footerNewTab: '在新标签页中打开',
     resetConfirm: '要清空当前看板的所有格子，重置为空白看板吗？其他看板保持不变。',
     resetSuccess: '已重置为空白看板。',
     saveError: '自动保存失败，请检查浏览器存储空间。',

@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { type ComponentType, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
+  AtSign,
   Coffee,
   Download,
   Ellipsis,
   Image,
   Focus,
   Info,
+  NotebookPen,
   Grid2X2,
   GripVertical,
   Copy,
@@ -29,6 +31,7 @@ import {
   Upload,
   X,
   type LucideIcon,
+  type LucideProps,
 } from 'lucide-react'
 import { toBlob, toPng } from 'html-to-image'
 import {
@@ -105,6 +108,7 @@ import {
   hasMovedEnough,
 } from './drag'
 import { buildPrintBlocks, getPrintTextSize, type PrintMode } from './print'
+import { InstagramIcon } from './social'
 import {
   SHARE_FORMATS,
   createShareImage,
@@ -117,6 +121,19 @@ import './App.css'
 
 // 보드는 여러 개(#10)를 ninegrid-boards-v2 / ninegrid-board-v2:<id> 키에 저장한다. (src/boards.ts)
 // 백업 알림 상태는 보드 데이터와 분리해 별도 키에 저장한다. (#4)
+type SocialLabelKey = 'footerBlog' | 'footerInstagram' | 'footerThreads'
+
+// 베리퀘스트 채널 주소 (그로스 팀 운영 채널, #48)
+const SOCIAL_LINKS: {
+  key: SocialLabelKey
+  href: string
+  Icon: ComponentType<LucideProps>
+}[] = [
+  { key: 'footerBlog', href: 'https://blog.naver.com/veriquest', Icon: NotebookPen },
+  { key: 'footerInstagram', href: 'https://www.instagram.com/veriquest.official/', Icon: InstagramIcon },
+  { key: 'footerThreads', href: 'https://www.threads.com/@veriquest.official', Icon: AtSign },
+]
+
 const BACKUP_META_KEY = 'ninegrid-backup-meta-v1'
 const REMINDER_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000
 const CLOCK_TICK_MS = 60 * 60 * 1000
@@ -2899,21 +2916,44 @@ function App() {
       {renderPrintSheet()}
 
       <footer className="page-footer">
-        <span>{t.footerMessage}</span>
-        <a
-          className="footer-support"
-          href={
-            language === 'ko'
-              ? 'https://ctee.kr/place/veriquest'
-              : 'https://ko-fi.com/veriquest'
-          }
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <Coffee aria-hidden="true" size={14} />
-          <span>{t.footerSupport}</span>
-        </a>
-        <span className="footer-brand">{t.footerBrand}</span>
+        <span className="footer-message">{t.footerMessage}</span>
+        <div className="footer-end">
+          <a
+            className="footer-support"
+            href={
+              language === 'ko'
+                ? 'https://ctee.kr/place/veriquest'
+                : 'https://ko-fi.com/veriquest'
+            }
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Coffee aria-hidden="true" size={14} />
+            <span>{t.footerSupport}</span>
+            <span className="visually-hidden"> ({t.footerNewTab})</span>
+          </a>
+          <div className="footer-maker">
+            <span className="footer-brand">{t.footerMadeBy}</span>
+            <nav aria-label={t.footerLinksLabel} className="footer-social">
+              {SOCIAL_LINKS.map(({ key, href, Icon }) => {
+                const label = t[key]
+                return (
+                  <a
+                    aria-label={`${label} (${t.footerNewTab})`}
+                    className="footer-social__link"
+                    href={href}
+                    key={key}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    title={label}
+                  >
+                    <Icon aria-hidden="true" size={15} />
+                  </a>
+                )
+              })}
+            </nav>
+          </div>
+        </div>
       </footer>
     </main>
   )
