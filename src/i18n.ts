@@ -1,3 +1,5 @@
+import type { ThemeChoice } from './theme'
+
 export type Language = 'ko' | 'en' | 'ja' | 'zh'
 
 export type Translation = {
@@ -11,8 +13,13 @@ export type Translation = {
   backupDownload: string
   backupRestore: string
   backupFile: string
-  themeToDark: string
-  themeToLight: string
+  // 색상 테마 (#43)
+  colorTheme: string
+  colorThemeIntro: string
+  colorThemeLabel: string
+  themeNames: Record<ThemeChoice, string>
+  themeDescriptions: Record<ThemeChoice, string>
+  close: string
   reset: string
   undo: string
   redo: string
@@ -202,8 +209,28 @@ export const translations: Record<Language, Translation> = {
     backupDownload: 'JSON 백업 다운로드 (전체 보드)',
     backupRestore: 'JSON 백업 복원',
     backupFile: 'JSON 백업 파일 선택',
-    themeToDark: '다크 테마로 변경',
-    themeToLight: '라이트 테마로 변경',
+    colorTheme: '색상 테마',
+    colorThemeIntro: '고르면 바로 바뀌고, 이미지 저장·공유에도 같은 색이 쓰입니다.',
+    colorThemeLabel: '테마 고르기',
+    themeNames: {
+      light: '라이트',
+      dark: '다크',
+      spring: '봄',
+      summer: '여름',
+      autumn: '가을',
+      winter: '겨울',
+      sheep2027: '2027 붉은 양',
+    },
+    themeDescriptions: {
+      light: '기본 밝은 테마',
+      dark: '눈이 편한 어두운 테마',
+      spring: '새싹 초록과 봄 시냇물 하늘색',
+      summer: '한낮 바다 파랑과 햇빛 노랑',
+      autumn: '단풍 주황과 익은 벼 황금색',
+      winter: '시린 밤하늘 남색과 고드름 하늘빛',
+      sheep2027: '정미년의 붉은 불과 양털 크림, 복을 비는 금빛',
+    },
+    close: '닫기',
     reset: '빈 보드로 초기화',
     undo: '실행 취소',
     redo: '다시 실행',
@@ -411,8 +438,28 @@ export const translations: Record<Language, Translation> = {
     backupDownload: 'Download JSON backup (all boards)',
     backupRestore: 'Restore JSON backup',
     backupFile: 'Choose JSON backup file',
-    themeToDark: 'Switch to dark theme',
-    themeToLight: 'Switch to light theme',
+    colorTheme: 'Color theme',
+    colorThemeIntro: 'Changes apply right away and are also used when you save or share an image.',
+    colorThemeLabel: 'Choose a theme',
+    themeNames: {
+      light: 'Light',
+      dark: 'Dark',
+      spring: 'Spring',
+      summer: 'Summer',
+      autumn: 'Autumn',
+      winter: 'Winter',
+      sheep2027: '2027 Red Sheep',
+    },
+    themeDescriptions: {
+      light: 'The default bright theme',
+      dark: 'A dark theme that is easy on the eyes',
+      spring: 'Fresh sprout green and spring stream blue',
+      summer: 'Midday ocean blue and sunshine yellow',
+      autumn: 'Maple orange and ripe rice gold',
+      winter: 'Frosty night navy and icicle blue',
+      sheep2027: 'Fiery red, fleece cream and lucky gold for the Year of the Red Sheep',
+    },
+    close: 'Close',
     reset: 'Reset to a blank board',
     undo: 'Undo',
     redo: 'Redo',
@@ -620,8 +667,28 @@ export const translations: Record<Language, Translation> = {
     backupDownload: 'JSONバックアップを保存（全ボード）',
     backupRestore: 'JSONバックアップを復元',
     backupFile: 'JSONバックアップファイルを選択',
-    themeToDark: 'ダークテーマに切り替え',
-    themeToLight: 'ライトテーマに切り替え',
+    colorTheme: 'カラーテーマ',
+    colorThemeIntro: '選ぶとすぐに変わり、画像の保存・共有にも同じ色が使われます。',
+    colorThemeLabel: 'テーマを選ぶ',
+    themeNames: {
+      light: 'ライト',
+      dark: 'ダーク',
+      spring: '春',
+      summer: '夏',
+      autumn: '秋',
+      winter: '冬',
+      sheep2027: '2027 赤い羊',
+    },
+    themeDescriptions: {
+      light: '標準の明るいテーマ',
+      dark: '目にやさしい暗いテーマ',
+      spring: '新芽の緑と春の小川の水色',
+      summer: '真昼の海の青と陽ざしの黄色',
+      autumn: '紅葉のオレンジと実った稲の金色',
+      winter: '凍てつく夜空の紺とつららの水色',
+      sheep2027: '丁未年の赤い炎と羊毛のクリーム、福を招く金色',
+    },
+    close: '閉じる',
     reset: '空のボードにリセット',
     undo: '元に戻す',
     redo: 'やり直す',
@@ -826,8 +893,28 @@ export const translations: Record<Language, Translation> = {
     backupDownload: '下载 JSON 备份（全部看板）',
     backupRestore: '恢复 JSON 备份',
     backupFile: '选择 JSON 备份文件',
-    themeToDark: '切换到深色主题',
-    themeToLight: '切换到浅色主题',
+    colorTheme: '颜色主题',
+    colorThemeIntro: '选择后立即生效，保存或分享图片时也会使用相同的颜色。',
+    colorThemeLabel: '选择主题',
+    themeNames: {
+      light: '浅色',
+      dark: '深色',
+      spring: '春',
+      summer: '夏',
+      autumn: '秋',
+      winter: '冬',
+      sheep2027: '2027 红羊',
+    },
+    themeDescriptions: {
+      light: '默认的明亮主题',
+      dark: '护眼的深色主题',
+      spring: '新芽绿与春溪浅蓝',
+      summer: '正午海蓝与阳光黄',
+      autumn: '枫叶橙与稻谷金',
+      winter: '寒夜藏青与冰凌浅蓝',
+      sheep2027: '丁未年的红色火焰、羊毛奶油色与招福金色',
+    },
+    close: '关闭',
     reset: '重置为空白看板',
     undo: '撤销',
     redo: '重做',

@@ -35,6 +35,43 @@
   --print-muted: #555555;
   --print-line: #9a9a9a;
   --print-line-strong: #111111;
+  /* 테마마다 바뀌는 보조 색 (#43) */
+  --brand-mark: #9fc2b0;
+  --brand-mark-soft: #d5e5dc;
+  --accent-line: #c9dcd0;
+  --accent-border: #94b5a2;
+  --goal-line: #e4d3a9;
+  --goal-border: #b99959;
+  --danger-line: #e6c6ba;
+  --dot: #81aa96;
+  --progress-start: #9bb9a3;
+  --progress-end: #477d6c;
+  --block-shadow: 0 2px 6px rgb(35 51 43 / 2%);
+  --selection-ink: #173c31;
+  --selection-bg: #cce5db;
+  /* 테마 고르기 창의 색 점 (#43). 테마와 상관없이 각 테마의 대표색(배경·강조·목표)을 보여 준다. */
+  --swatch-light-1: #f4f5f1;
+  --swatch-light-2: #3f7262;
+  --swatch-light-3: #f1e5c9;
+  --swatch-dark-1: #171d1b;
+  --swatch-dark-2: #86b7a4;
+  --swatch-dark-3: #493f2c;
+  --swatch-spring-1: #f3f8f1;
+  --swatch-spring-2: #347a4f;
+  --swatch-spring-3: #e3f3f5;
+  --swatch-summer-1: #eef7fb;
+  --swatch-summer-2: #0a6fa8;
+  --swatch-summer-3: #fff0c2;
+  --swatch-autumn-1: #faf4ec;
+  --swatch-autumn-2: #b4511f;
+  --swatch-autumn-3: #f6e3b4;
+  --swatch-winter-1: #121a2b;
+  --swatch-winter-2: #8cc8ec;
+  --swatch-winter-3: #2c3550;
+  --swatch-sheep2027-1: #fbf5ef;
+  --swatch-sheep2027-2: #b8322a;
+  --swatch-sheep2027-3: #f5e6c8;
+  --swatch-ring: rgb(0 0 0 / 14%);
 }
 
 :root[data-theme="dark"] {
@@ -72,6 +109,237 @@
   --print-muted: #555555;
   --print-line: #9a9a9a;
   --print-line-strong: #111111;
+  --brand-mark: #9fc2b0;
+  --brand-mark-soft: #d5e5dc;
+  --accent-line: #3f5a4e;
+  --accent-border: #6a9a87;
+  --goal-line: #6b5c3c;
+  --goal-border: #b99959;
+  --danger-line: #6b3f36;
+  --dot: #81aa96;
+  --progress-start: #5f8d7c;
+  --progress-end: #9dcbb8;
+  --block-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+  --selection-ink: #e7eee9;
+  --selection-bg: #3c5a4e;
+  --swatch-ring: rgb(255 255 255 / 22%);
+}
+
+/* 계절·연도 색상 테마 (#43). data-theme(밝음/어두움) 위에 덮어쓴다. 인쇄 색(--print-*)은 기본값을 그대로 쓴다. */
+
+/* 봄: 새싹 초록 + 봄 시냇물 하늘색 */
+:root[data-color-theme="spring"] {
+  --page: #f3f8f1;
+  --surface: #ffffff;
+  --surface-soft: #f8fbf7;
+  --ink: #22352b;
+  --muted: #536a5c;
+  --faint: #566c5f;
+  --line: #e1ede4;
+  --line-strong: #cfe3d4;
+  --accent: #347a4f;
+  --accent-strong: #2f7049;
+  --accent-soft: #e4f2e7;
+  --on-accent: #ffffff;
+  --danger: #a4503f;
+  --danger-soft: #f8ebe7;
+  --focus-ring: #347a4f;
+  --goal: #e3f3f5;
+  --goal-ink: #24636e;
+  --sync: #eef6f0;
+  --meter-track: #e1ede4;
+  --meter-fill: #4a9363;
+  --chart-line: #347a4f;
+  --chart-area: rgb(52 122 79 / 12%);
+  --chart-grid: #e1ede4;
+  --shadow: 0 14px 40px rgb(34 60 44 / 7%);
+  --backdrop: rgb(20 34 26 / 38%);
+  --dialog-shadow: 0 24px 60px rgb(34 60 44 / 22%);
+  --brand-mark: #9fcbaa;
+  --brand-mark-soft: #cfe8ee;
+  --accent-line: #c4dfcc;
+  --accent-border: #8fbf9d;
+  --goal-line: #b9dde3;
+  --goal-border: #5fa3ad;
+  --danger-line: #e6c6ba;
+  --dot: #6fae84;
+  --progress-start: #a3d1ae;
+  --progress-end: #347a4f;
+  --block-shadow: 0 2px 6px rgb(34 60 44 / 2%);
+  --selection-ink: #163a24;
+  --selection-bg: #c8e6d0;
+}
+
+/* 여름: 한낮 바다 파랑 + 햇빛 노랑 */
+:root[data-color-theme="summer"] {
+  --page: #eef7fb;
+  --surface: #ffffff;
+  --surface-soft: #f6fbfd;
+  --ink: #14324a;
+  --muted: #4b6478;
+  --faint: #4e677b;
+  --line: #ddecf3;
+  --line-strong: #c7dfeb;
+  --accent: #0a6fa8;
+  --accent-strong: #075b8b;
+  --accent-soft: #e1f0f8;
+  --on-accent: #ffffff;
+  --danger: #a4503f;
+  --danger-soft: #f8ebe7;
+  --focus-ring: #0a6fa8;
+  --goal: #fff0c2;
+  --goal-ink: #7f5300;
+  --sync: #ebf5fa;
+  --meter-track: #ddecf3;
+  --meter-fill: #1b8fd0;
+  --chart-line: #0a6fa8;
+  --chart-area: rgb(10 111 168 / 12%);
+  --chart-grid: #ddecf3;
+  --shadow: 0 14px 40px rgb(20 50 74 / 7%);
+  --backdrop: rgb(12 30 44 / 38%);
+  --dialog-shadow: 0 24px 60px rgb(20 50 74 / 22%);
+  --brand-mark: #8cc5e6;
+  --brand-mark-soft: #fbe3a0;
+  --accent-line: #bcdcee;
+  --accent-border: #7fb8da;
+  --goal-line: #f1d98a;
+  --goal-border: #c49a2c;
+  --danger-line: #e6c6ba;
+  --dot: #4aa8dc;
+  --progress-start: #8fd0f0;
+  --progress-end: #0a6fa8;
+  --block-shadow: 0 2px 6px rgb(20 50 74 / 2%);
+  --selection-ink: #0b2d45;
+  --selection-bg: #c3e3f5;
+}
+
+/* 가을: 단풍 주황 + 익은 벼 황금색 */
+:root[data-color-theme="autumn"] {
+  --page: #faf4ec;
+  --surface: #fffdf9;
+  --surface-soft: #fdf8f2;
+  --ink: #3a2a1e;
+  --muted: #6e5a4a;
+  --faint: #6e5a4a;
+  --line: #f0e3d4;
+  --line-strong: #e8d6c2;
+  --accent: #ab4c1c;
+  --accent-strong: #963f14;
+  --accent-soft: #f8e7da;
+  --on-accent: #ffffff;
+  --danger: #9f3b2e;
+  --danger-soft: #f9e6e1;
+  --focus-ring: #ab4c1c;
+  --goal: #f6e3b4;
+  --goal-ink: #714d0c;
+  --sync: #f8efe4;
+  --meter-track: #f0e3d4;
+  --meter-fill: #c9692e;
+  --chart-line: #ab4c1c;
+  --chart-area: rgb(171 76 28 / 12%);
+  --chart-grid: #f0e3d4;
+  --shadow: 0 14px 40px rgb(70 44 24 / 7%);
+  --backdrop: rgb(40 26 16 / 38%);
+  --dialog-shadow: 0 24px 60px rgb(70 44 24 / 22%);
+  --brand-mark: #e6a77c;
+  --brand-mark-soft: #f3d9a4;
+  --accent-line: #efc9ae;
+  --accent-border: #d99a72;
+  --goal-line: #e8cf8f;
+  --goal-border: #b98b2e;
+  --danger-line: #e8c3b8;
+  --dot: #d98550;
+  --progress-start: #f0b47a;
+  --progress-end: #ab4c1c;
+  --block-shadow: 0 2px 6px rgb(70 44 24 / 2%);
+  --selection-ink: #4a230c;
+  --selection-bg: #f6d3b8;
+}
+
+/* 겨울: 시린 밤하늘 남색 + 고드름 하늘빛 + 눈 흰색 (어두운 테마) */
+:root[data-color-theme="winter"] {
+  --page: #121a2b;
+  --surface: #1a2438;
+  --surface-soft: #1e2a40;
+  --ink: #eaf1fb;
+  --muted: #a9b8cf;
+  --faint: #a3b3cb;
+  --line: #2a3a57;
+  --line-strong: #3a4f75;
+  --accent: #8cc8ec;
+  --accent-strong: #a9d8f3;
+  --accent-soft: #22344d;
+  --on-accent: #0d1a2a;
+  --danger: #f0a493;
+  --danger-soft: #3b2a2f;
+  --focus-ring: #a9d8f3;
+  --goal: #2c3550;
+  --goal-ink: #dbe9ff;
+  --sync: #1f2c44;
+  --meter-track: #2a3a57;
+  --meter-fill: #8cc8ec;
+  --chart-line: #8cc8ec;
+  --chart-area: rgb(140 200 236 / 16%);
+  --chart-grid: #2a3a57;
+  --shadow: 0 14px 40px rgb(0 0 0 / 22%);
+  --backdrop: rgb(0 0 0 / 55%);
+  --dialog-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  --brand-mark: #5f8fb8;
+  --brand-mark-soft: #d7e6f5;
+  --accent-line: #3a5a80;
+  --accent-border: #5f93bf;
+  --goal-line: #4a5b84;
+  --goal-border: #8ea9d6;
+  --danger-line: #6b4048;
+  --dot: #8cc8ec;
+  --progress-start: #4f7fa8;
+  --progress-end: #a9d8f3;
+  --block-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+  --selection-ink: #0d1a2a;
+  --selection-bg: #8cc8ec;
+}
+
+/* 2027 붉은 양(정미년): 붉은 불 + 양털 크림 + 복을 비는 금빛 */
+:root[data-color-theme="sheep2027"] {
+  --page: #fbf5ef;
+  --surface: #fffcf8;
+  --surface-soft: #fdf8f3;
+  --ink: #3b2320;
+  --muted: #6f5450;
+  --faint: #6f5450;
+  --line: #f3e2da;
+  --line-strong: #ecd5cb;
+  --accent: #b8322a;
+  --accent-strong: #9c2620;
+  --accent-soft: #f8e4df;
+  --on-accent: #ffffff;
+  --danger: #8a3b12;
+  --danger-soft: #f6e6da;
+  --focus-ring: #b8322a;
+  --goal: #f5e6c8;
+  --goal-ink: #74530f;
+  --sync: #f9efe8;
+  --meter-track: #f3e2da;
+  --meter-fill: #c9463a;
+  --chart-line: #b8322a;
+  --chart-area: rgb(184 50 42 / 12%);
+  --chart-grid: #f3e2da;
+  --shadow: 0 14px 40px rgb(70 30 24 / 7%);
+  --backdrop: rgb(40 18 14 / 38%);
+  --dialog-shadow: 0 24px 60px rgb(70 30 24 / 22%);
+  --brand-mark: #e59a8f;
+  --brand-mark-soft: #f2dcae;
+  --accent-line: #efc4bb;
+  --accent-border: #da8d82;
+  --goal-line: #e6cf98;
+  --goal-border: #b48a2e;
+  --danger-line: #e5c9b5;
+  --dot: #d4675c;
+  --progress-start: #f0a08f;
+  --progress-end: #b8322a;
+  --block-shadow: 0 2px 6px rgb(70 30 24 / 2%);
+  --selection-ink: #4a1410;
+  --selection-bg: #f5cdc6;
 }
 
 body {
@@ -120,14 +388,14 @@ button {
 
 .brand-mark span {
   border-radius: 2px;
-  background: #9fc2b0;
+  background: var(--brand-mark);
 }
 
 .brand-mark span:nth-child(2),
 .brand-mark span:nth-child(4),
 .brand-mark span:nth-child(6),
 .brand-mark span:nth-child(8) {
-  background: #d5e5dc;
+  background: var(--brand-mark-soft);
 }
 
 .brand-mark span:nth-child(5) {
@@ -181,7 +449,7 @@ button {
 }
 
 .toolbar-button--focus {
-  border-color: #cbdcd2;
+  border-color: var(--accent-line);
   color: var(--accent-strong);
   background: var(--accent-soft);
 }
@@ -248,8 +516,8 @@ button {
 }
 
 .icon-button--reset:hover {
-  border-color: #e6c6ba;
-  color: #a35b46;
+  border-color: var(--danger-line);
+  color: var(--danger);
 }
 
 .toolbar-divider {
@@ -783,7 +1051,7 @@ button {
   height: 6px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: #81aa96;
+  background: var(--dot);
 }
 
 .overview h1 {
@@ -854,7 +1122,7 @@ button {
   height: 100%;
   display: block;
   border-radius: inherit;
-  background: linear-gradient(90deg, #9bb9a3, #477d6c);
+  background: linear-gradient(90deg, var(--progress-start), var(--progress-end));
   transition: width 240ms ease;
 }
 
@@ -929,7 +1197,7 @@ button {
 }
 
 .notice--error {
-  color: #b15e4d;
+  color: var(--danger);
 }
 
 .notice--success {
@@ -1018,12 +1286,12 @@ button {
   border: 1px solid var(--line-strong);
   border-radius: 11px;
   background: var(--surface);
-  box-shadow: 0 2px 6px rgb(35 51 43 / 2%);
+  box-shadow: var(--block-shadow);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .mandala-block--selected {
-  border-color: #9eb9aa;
+  border-color: var(--accent-border);
 }
 
 .mandala-block__heading {
@@ -1371,22 +1639,22 @@ button {
 }
 
 .mandala-cell:focus-within {
-  border-color: #8eb6a2;
+  border-color: var(--accent-border);
   background: var(--surface);
 }
 
 .mandala-cell--hub {
-  border-color: #e4d3a9;
+  border-color: var(--goal-line);
   background: var(--goal);
 }
 
 .mandala-cell--hub:focus-within {
-  border-color: #b99959;
+  border-color: var(--goal-border);
   background: var(--goal);
 }
 
 .mandala-cell--subgoal {
-  border-color: #c9dcd0;
+  border-color: var(--accent-line);
   background: var(--accent-soft);
 }
 
@@ -1396,7 +1664,7 @@ button {
 }
 
 .mandala-cell--done {
-  border-color: #94b5a2;
+  border-color: var(--accent-border);
   background: var(--accent-soft);
 }
 
@@ -1764,7 +2032,7 @@ body.is-dragging-cell * {
 }
 
 .legend-dot--goal {
-  border-color: #dec993;
+  border-color: var(--goal-line);
   background: var(--goal);
 }
 
@@ -1774,7 +2042,7 @@ body.is-dragging-cell * {
 }
 
 .legend-dot--action {
-  border-color: #a9c5b5;
+  border-color: var(--accent-border);
   background: var(--accent-soft);
 }
 
@@ -2648,4 +2916,83 @@ body.is-dragging-cell * {
 .boards-dialog__field input:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 1px;
+}
+
+/* 색상 테마 고르기 (#43) */
+.theme-option {
+  align-items: center;
+}
+
+.theme-option input {
+  margin-top: 0;
+}
+
+.theme-swatch {
+  flex: 0 0 auto;
+  display: inline-flex;
+}
+
+.theme-swatch > span {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--swatch-ring);
+  border-radius: 50%;
+}
+
+.theme-swatch > span + span {
+  margin-left: -5px;
+}
+
+.theme-swatch > span:nth-child(1) {
+  background: var(--swatch-1);
+}
+
+.theme-swatch > span:nth-child(2) {
+  background: var(--swatch-2);
+}
+
+.theme-swatch > span:nth-child(3) {
+  background: var(--swatch-3);
+}
+
+.theme-swatch--light {
+  --swatch-1: var(--swatch-light-1);
+  --swatch-2: var(--swatch-light-2);
+  --swatch-3: var(--swatch-light-3);
+}
+
+.theme-swatch--dark {
+  --swatch-1: var(--swatch-dark-1);
+  --swatch-2: var(--swatch-dark-2);
+  --swatch-3: var(--swatch-dark-3);
+}
+
+.theme-swatch--spring {
+  --swatch-1: var(--swatch-spring-1);
+  --swatch-2: var(--swatch-spring-2);
+  --swatch-3: var(--swatch-spring-3);
+}
+
+.theme-swatch--summer {
+  --swatch-1: var(--swatch-summer-1);
+  --swatch-2: var(--swatch-summer-2);
+  --swatch-3: var(--swatch-summer-3);
+}
+
+.theme-swatch--autumn {
+  --swatch-1: var(--swatch-autumn-1);
+  --swatch-2: var(--swatch-autumn-2);
+  --swatch-3: var(--swatch-autumn-3);
+}
+
+.theme-swatch--winter {
+  --swatch-1: var(--swatch-winter-1);
+  --swatch-2: var(--swatch-winter-2);
+  --swatch-3: var(--swatch-winter-3);
+}
+
+.theme-swatch--sheep2027 {
+  --swatch-1: var(--swatch-sheep2027-1);
+  --swatch-2: var(--swatch-sheep2027-2);
+  --swatch-3: var(--swatch-sheep2027-3);
 }

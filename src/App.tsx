@@ -19,12 +19,11 @@ import {
   LayoutTemplate,
   Link2,
   MonitorDown,
-  Moon,
+  Palette,
   Printer,
   Redo2,
   RefreshCw,
   RotateCcw,
-  Sun,
   Target,
   Undo2,
   Upload,
@@ -47,7 +46,6 @@ import {
   normalizeCells,
   toggleCellDone,
   type BoardCell,
-  type Theme,
 } from './board'
 import {
   MAX_BOARDS,
@@ -85,6 +83,13 @@ import {
 import { detectLanguage, getTranslation, isLanguage, type Language } from './i18n'
 import { SAMPLE_IDS, getSampleInfo, loadSampleCells, type SampleId } from './samples'
 import { usePwa } from './pwa'
+import {
+  THEME_CHOICES,
+  baseThemeOf,
+  themeChoiceOf,
+  themeFieldsOf,
+  type ThemeChoice,
+} from './theme'
 import {
   getBlockIndex,
   getCellIndex,
@@ -139,11 +144,6 @@ const MOVE_SHORTCUT = IS_APPLE_PLATFORM ? '⌥M' : 'Alt+M'
 // 블록마다 Tab으로 처음 들어가는 칸. 처음에는 블록 가운데(중심 목표, 블록 제목)다. (#9)
 const INITIAL_ACTIVE_CELLS = Array.from({ length: 9 }, (_, block) => getCellIndex(block, 4))
 const EMPTY_HISTORY = createHistory<BoardCell[]>()
-const THEME_COLORS: Record<Theme, string> = {
-  light: '#f4f5f1',
-  dark: '#171d1b',
-}
-
 type BackupMeta = {
   // 마지막으로 JSON 백업(또는 복원)한 시각 (ms)
   lastBackupAt: number | null
@@ -195,7 +195,15 @@ const canShareFiles =
   typeof navigator.canShare === 'function' &&
   typeof navigator.share === 'function'
 
-type MoreActionKey = 'png' | 'print' | 'backup' | 'restore' | 'install' | 'samples' | 'reset'
+type MoreActionKey =
+  | 'png'
+  | 'print'
+  | 'backup'
+  | 'restore'
+  | 'theme'
+  | 'install'
+  | 'samples'
+  | 'reset'
 
 type Notice = {
   message: string
@@ -311,7 +319,8 @@ function getBlockTitle(cells: BoardCell[], blockIndex: number, language: Languag
 function App() {
   const [initialState] = useState(readInitialState)
   const [appData, setAppData] = useState(initialState.data)
-  const { boards, theme, language } = appData
+  const { boards, theme, colorTheme, language } = appData
+  const themeChoice = themeChoiceOf(theme, colorTheme)
   const currentBoard = getCurrentBoard(appData)
   const cells = currentBoard.cells
   const t = getTranslation(language)
@@ -351,6 +360,7 @@ function App() {
   const moreButton = useRef<HTMLButtonElement>(null)
   // 인쇄 / PDF 저장 대화상자 (#12)
   const printDialog = useRef<HTMLDialogElement>(null)
+  const themeDialog = useRef<HTMLDialogElement>(null)
   const [printMode, setPrintMode] = useState<PrintMode>('current')
   // 이미지 저장 대화상자 (#44): SNS용 형식 3가지 + 화면 그대로
   const imageDialog = useRef<HTMLDialogElement>(null)
@@ -409,15 +419,25 @@ function App() {
   }, [])
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
+    const root = document.documentElement
+    root.dataset.theme = baseThemeOf(theme, colorTheme)
+    // 계절·연도 테마 (#43). 기본 테마(라이트/다크)면 속성을 지운다.
+    if (colorTheme) {
+      root.dataset.colorTheme = colorTheme
+    } else {
+      delete root.dataset.colorTheme
+    }
     document.documentElement.lang = language === 'zh' ? 'zh-CN' : language
     document.title = t.pageTitle
 
-    // 앱에서 고른 테마에 맞춰 브라우저 상단바 색을 갱신
+    // 앱에서 고른 테마에 맞춰 브라우저 상단바 색을 갱신 (테마의 --page 값)
+    const pageColor = getComputedStyle(root).getPropertyValue('--page').trim()
     document
       .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
       .forEach((meta) => {
-        meta.content = THEME_COLORS[theme]
+        if (pageColor) {
+          meta.content = pageColor
+        }
       })
 
     // 선택한 언어에 맞춰 검색 설명 갱신
@@ -427,7 +447,7 @@ function App() {
     if (description) {
       description.content = t.pageDescription
     }
-  }, [theme, language, t.pageTitle, t.pageDescription])
+  }, [theme, colorTheme, language, t.pageTitle, t.pageDescription])
 
   useEffect(() => {
     latestCells.current = cells
@@ -450,6 +470,7 @@ function App() {
         // 대화상자가 열려 있으면 뒤쪽 보드를 바꾸지 않는다.
         sampleDialog.current?.open ||
         printDialog.current?.open ||
+        themeDialog.current?.open ||
         imageDialog.current?.open ||
         moveDialog.current?.open ||
         boardsDialog.current?.open
@@ -1074,6 +1095,8 @@ function App() {
       downloadBackup()
     } else if (key === 'restore') {
       openRestorePicker()
+    } else if (key === 'theme') {
+      openThemeDialog()
     } else if (key === 'install') {
       void pwa.installApp()
     } else if (key === 'samples') {
@@ -1085,6 +1108,20 @@ function App() {
 
   function openRestorePicker() {
     importInput.current?.click()
+  }
+
+  // ---- 색상 테마 (#43) ----
+  function openThemeDialog() {
+    endTextEditSession()
+    openDialog(themeDialog.current)
+  }
+
+  function closeThemeDialog() {
+    themeDialog.current?.close()
+  }
+
+  function chooseTheme(choice: ThemeChoice) {
+    commitIndex({ ...appData, ...themeFieldsOf(choice) })
   }
 
   function openPrintDialog() {
@@ -1332,7 +1369,9 @@ function App() {
       const restoredData: AppData = {
         boards: restored,
         currentBoardId: restored[backup.currentIndex]?.id ?? restored[0].id,
+        // 테마가 든 백업이면 계절·연도 테마(#43)도 백업대로 되돌린다.
         theme: backup.theme ?? theme,
+        colorTheme: backup.theme ? backup.colorTheme : colorTheme,
         language: restoredLanguage,
       }
       if (!commitBoards(restoredData)) {
@@ -1760,6 +1799,7 @@ function App() {
     { key: 'print', label: t.printButton, Icon: Printer },
     { key: 'backup', label: t.backupDownload, Icon: Download, dot: hasUnsavedChanges },
     { key: 'restore', label: t.backupRestore, Icon: Upload },
+    { key: 'theme', label: t.colorTheme, Icon: Palette },
     ...(pwa.canInstall ? [{ key: 'install' as const, label: t.installApp, Icon: MonitorDown }] : []),
     { key: 'samples', label: t.samples, Icon: LayoutTemplate },
     { key: 'reset', label: t.reset, Icon: RotateCcw },
@@ -1876,19 +1916,13 @@ function App() {
             type="file"
           />
           <button
-            aria-label={theme === 'light' ? t.themeToDark : t.themeToLight}
-            className="icon-button"
-            onClick={() =>
-              commitIndex({ ...appData, theme: theme === 'light' ? 'dark' : 'light' })
-            }
-            title={theme === 'light' ? t.themeToDark : t.themeToLight}
+            aria-label={`${t.colorTheme}: ${t.themeNames[themeChoice]}`}
+            className="icon-button toolbar-secondary"
+            onClick={openThemeDialog}
+            title={t.colorTheme}
             type="button"
           >
-            {theme === 'light' ? (
-              <Moon aria-hidden="true" size={17} />
-            ) : (
-              <Sun aria-hidden="true" size={17} />
-            )}
+            <Palette aria-hidden="true" size={17} />
           </button>
           <label className="language-picker">
             <span className="visually-hidden">{t.languageLabel}</span>
@@ -2485,7 +2519,76 @@ function App() {
         )}
       </dialog>
 
+      {/* 색상 테마 (#43): 고르면 바로 바뀐다. */}
       {/* 바깥(배경) 클릭으로 닫기는 마우스용 보조 동작이다. 키보드는 Esc와 닫기 버튼으로 닫는다. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+      <dialog
+        aria-labelledby="theme-dialog-title"
+        className="sample-dialog"
+        onClose={restoreDialogFocus}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            closeThemeDialog()
+          }
+        }}
+        ref={themeDialog}
+      >
+        <div className="sample-dialog__body">
+          <div className="sample-dialog__header">
+            <h2 id="theme-dialog-title">{t.colorTheme}</h2>
+            <button
+              aria-label={t.close}
+              className="sample-dialog__close"
+              onClick={closeThemeDialog}
+              title={t.close}
+              type="button"
+            >
+              <X aria-hidden="true" size={16} />
+            </button>
+          </div>
+          <p className="sample-dialog__intro">{t.colorThemeIntro}</p>
+
+          <fieldset className="sample-options theme-options">
+            <legend className="visually-hidden">{t.colorThemeLabel}</legend>
+            {THEME_CHOICES.map((choice) => (
+              <label
+                className={`sample-option theme-option ${themeChoice === choice ? 'is-selected' : ''}`}
+                key={choice}
+              >
+                <input
+                  checked={themeChoice === choice}
+                  name="color-theme"
+                  onChange={() => chooseTheme(choice)}
+                  type="radio"
+                  value={choice}
+                />
+                <span aria-hidden="true" className={`theme-swatch theme-swatch--${choice}`}>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="sample-option__text">
+                  <span className="sample-option__name">{t.themeNames[choice]}</span>
+                  <span className="sample-option__description">
+                    {t.themeDescriptions[choice]}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          <div className="sample-dialog__actions">
+            <button
+              className="banner-button banner-button--primary"
+              onClick={closeThemeDialog}
+              type="button"
+            >
+              {t.close}
+            </button>
+          </div>
+        </div>
+      </dialog>
+
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <dialog
         aria-labelledby="print-dialog-title"

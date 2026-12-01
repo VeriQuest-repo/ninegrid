@@ -3,7 +3,8 @@
 //
 // 저장 구조 (v2)
 // - ninegrid-boards-v2: 앱 설정과 보드 목록
-//   { version: 2, theme, language, currentBoardId, boards: [{ id, name, createdAt, updatedAt }] }
+//   { version: 2, theme, colorTheme?, language, currentBoardId, boards: [{ id, name, createdAt, updatedAt }] }
+//   colorTheme(#43)은 계절·연도 테마. 없으면 기본 테마(theme의 라이트/다크)이고, 옛 버전은 이 칸을 무시한다.
 // - ninegrid-board-v2:<id>: 보드별 칸 데이터와 진척 기록 { cells, history } (history는 #11에서 추가, 없으면 빈 기록)
 // - 이전 단일 보드 키(ninegrid-board-v1)는 첫 실행 때 첫 번째 보드로 옮기고, 롤백을 위해 지우지 않는다.
 import {
@@ -21,6 +22,7 @@ import {
 } from './board'
 import { isLanguage, type Language } from './i18n'
 import { parseHistory, type ProgressSnapshot } from './progress'
+import { parseColorTheme, type ColorTheme } from './theme'
 
 export const LEGACY_STORAGE_KEY = 'ninegrid-board-v1'
 export const INDEX_STORAGE_KEY = 'ninegrid-boards-v2'
@@ -47,12 +49,16 @@ export type AppData = {
   boards: BoardRecord[]
   currentBoardId: string
   theme: Theme
+  // 계절·연도 테마 (#43). null이면 theme의 라이트/다크
+  colorTheme: ColorTheme | null
   language: Language
 }
 
 export type StoredIndex = {
   version: 2
   theme: Theme
+  // 기본 테마(라이트/다크)일 때는 저장하지 않는다.
+  colorTheme?: ColorTheme
   language: Language
   currentBoardId: string
   boards: BoardMeta[]
@@ -120,6 +126,7 @@ export function toStoredIndex(data: AppData): StoredIndex {
   return {
     version: 2,
     theme: data.theme,
+    ...(data.colorTheme ? { colorTheme: data.colorTheme } : {}),
     language: data.language,
     currentBoardId: data.currentBoardId,
     boards: data.boards.map(toMeta),
@@ -164,9 +171,11 @@ export function parseStoredIndex(value: unknown): StoredIndex | null {
     return null
   }
 
+  const colorTheme = parseColorTheme(value.colorTheme)
   return {
     version: 2,
     theme: value.theme,
+    ...(colorTheme ? { colorTheme } : {}),
     language: value.language,
     currentBoardId: value.currentBoardId,
     boards: value.boards.map(toMeta),
@@ -293,7 +302,13 @@ export function loadAppData(
           ? index.currentBoardId
           : boards[0].id
         return {
-          data: { boards, currentBoardId, theme: index.theme, language: index.language },
+          data: {
+            boards,
+            currentBoardId,
+            theme: index.theme,
+            colorTheme: index.colorTheme ?? null,
+            language: index.language,
+          },
           problem,
           migrated: false,
         }
@@ -331,7 +346,13 @@ export function loadAppData(
     cells,
     now,
   )
-  const data: AppData = { boards: [board], currentBoardId: board.id, theme, language }
+  const data: AppData = {
+    boards: [board],
+    currentBoardId: board.id,
+    theme,
+    colorTheme: null,
+    language,
+  }
 
   // 읽지 못한 데이터가 있으면 저장하지 않고 그대로 둔다. 사용자가 고치기 시작하면 그때 저장한다.
   if (problem === null) {
@@ -360,6 +381,8 @@ export type ParsedBackup = {
   // 전체 백업에서 열려 있던 보드의 위치
   currentIndex: number
   theme: Theme | null
+  // 계절·연도 테마 (#43). 기본 테마이거나 #43 이전 백업이면 null
+  colorTheme: ColorTheme | null
   language: Language | null
 }
 
@@ -375,6 +398,7 @@ export function buildBackup(
     scope,
     exportedAt: exportedAt.toISOString(),
     theme: data.theme,
+    ...(data.colorTheme ? { colorTheme: data.colorTheme } : {}),
     language: data.language,
     currentBoardId: scope === 'all' ? data.currentBoardId : boards[0].id,
     boards: boards.map(({ id, name, createdAt, updatedAt, cells, history }) => ({
@@ -409,6 +433,7 @@ export function parseBackupFile(value: unknown): ParsedBackup | null {
       boards: [{ name: null, cells: legacy.cells, history: [], createdAt: null, updatedAt: null }],
       currentIndex: 0,
       theme: legacy.theme,
+      colorTheme: null,
       language: legacy.language ?? null,
     }
   }
@@ -448,6 +473,8 @@ export function parseBackupFile(value: unknown): ParsedBackup | null {
     })),
     currentIndex,
     theme: value.theme,
+    // 모르는 테마 이름(더 새 버전의 백업)이면 기본 테마로 연다.
+    colorTheme: parseColorTheme(value.colorTheme),
     language,
   }
 }
