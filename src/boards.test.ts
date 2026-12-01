@@ -56,7 +56,7 @@ const ACTION_CELL = 0
 function sampleData(): AppData {
   const first = { ...createBoard('건강', cellsWith({ [CENTER_CELL]: { text: '건강' } }), 1), id: 'a' }
   const second = { ...createBoard('공부', cellsWith({ [ACTION_CELL]: { text: '책 읽기', done: true } }), 2), id: 'b' }
-  return { boards: [first, second], currentBoardId: 'b', theme: 'dark', language: 'en' }
+  return { boards: [first, second], currentBoardId: 'b', theme: 'dark', colorTheme: null, language: 'en' }
 }
 
 describe('loadAppData: v1 → v2 마이그레이션', () => {
@@ -287,12 +287,12 @@ describe('JSON 백업', () => {
 
   it('이름 없는 백업은 중심 목표나 기본 이름으로 이름을 붙인다', () => {
     const named = boardsFromBackup(
-      { scope: 'board', boards: [{ name: null, cells: cellsWith({ [CENTER_CELL]: { text: '목표' } }), history: [], createdAt: null, updatedAt: null }], currentIndex: 0, theme: null, language: null },
+      { scope: 'board', boards: [{ name: null, cells: cellsWith({ [CENTER_CELL]: { text: '목표' } }), history: [], createdAt: null, updatedAt: null }], currentIndex: 0, theme: null, colorTheme: null, language: null },
       [],
       defaultName,
     )
     const unnamed = boardsFromBackup(
-      { scope: 'board', boards: [{ name: null, cells: createInitialCells(), history: [], createdAt: null, updatedAt: null }], currentIndex: 0, theme: null, language: null },
+      { scope: 'board', boards: [{ name: null, cells: createInitialCells(), history: [], createdAt: null, updatedAt: null }], currentIndex: 0, theme: null, colorTheme: null, language: null },
       sampleData().boards,
       defaultName,
     )
@@ -375,5 +375,79 @@ describe('진척 기록 저장 (#11)', () => {
     const backup = parseBackupFile(raw)
     expect(backup?.boards).toHaveLength(2)
     expect(backup?.boards.every((board) => board.history.length === 0)).toBe(true)
+  })
+})
+
+describe('색상 테마 (#43)', () => {
+  function withColorTheme(): AppData {
+    return { ...sampleData(), theme: 'dark', colorTheme: 'winter' }
+  }
+
+  it('계절 테마를 저장하고 다시 읽는다', () => {
+    const storage = new MemoryStorage()
+    const data = withColorTheme()
+    saveBoard(storage, data, data.boards[0])
+    saveBoard(storage, data, data.boards[1])
+
+    const saved = JSON.parse(storage.getItem(INDEX_STORAGE_KEY)!)
+    // 옛 버전도 읽을 수 있게 theme은 light/dark 그대로 둔다.
+    expect(saved.theme).toBe('dark')
+    expect(saved.colorTheme).toBe('winter')
+
+    const { data: loaded, problem } = loadAppData(storage, 'ko', defaultName)
+    expect(problem).toBeNull()
+    expect(loaded.theme).toBe('dark')
+    expect(loaded.colorTheme).toBe('winter')
+  })
+
+  it('기본 테마(라이트/다크)면 colorTheme 칸을 저장하지 않는다', () => {
+    const storage = new MemoryStorage()
+    const data = sampleData()
+    saveBoard(storage, data, data.boards[1])
+
+    expect(JSON.parse(storage.getItem(INDEX_STORAGE_KEY)!)).not.toHaveProperty('colorTheme')
+  })
+
+  it('colorTheme이 없는 옛 데이터는 기본 테마로 연다', () => {
+    const storage = new MemoryStorage()
+    const data = sampleData()
+    saveBoard(storage, data, data.boards[0])
+    saveBoard(storage, data, data.boards[1])
+
+    const { data: loaded, problem } = loadAppData(storage, 'ko', defaultName)
+    expect(problem).toBeNull()
+    expect(loaded.theme).toBe('dark')
+    expect(loaded.colorTheme).toBeNull()
+  })
+
+  it('모르는 colorTheme 값은 무시하고 보드 목록은 그대로 연다', () => {
+    const storage = new MemoryStorage()
+    const data = sampleData()
+    saveBoard(storage, data, data.boards[0])
+    saveBoard(storage, data, data.boards[1])
+    const index = JSON.parse(storage.getItem(INDEX_STORAGE_KEY)!)
+    storage.setItem(INDEX_STORAGE_KEY, JSON.stringify({ ...index, colorTheme: 'rainbow' }))
+
+    const { data: loaded, problem } = loadAppData(storage, 'ko', defaultName)
+    expect(problem).toBeNull()
+    expect(loaded.boards).toHaveLength(2)
+    expect(loaded.colorTheme).toBeNull()
+  })
+
+  it('백업에 계절 테마가 들어가고 복원할 때 읽힌다', () => {
+    const backup = parseBackupFile(JSON.parse(JSON.stringify(buildBackup(withColorTheme(), 'all'))))
+
+    expect(backup?.theme).toBe('dark')
+    expect(backup?.colorTheme).toBe('winter')
+  })
+
+  it('colorTheme이 없는 옛 백업과 모르는 값이 든 백업도 그대로 읽는다', () => {
+    const old = buildBackup(sampleData(), 'all')
+    expect(old).not.toHaveProperty('colorTheme')
+    expect(parseBackupFile(JSON.parse(JSON.stringify(old)))?.colorTheme).toBeNull()
+
+    const future = parseBackupFile({ ...JSON.parse(JSON.stringify(old)), colorTheme: 'sheep2028' })
+    expect(future?.boards).toHaveLength(2)
+    expect(future?.colorTheme).toBeNull()
   })
 })

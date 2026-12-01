@@ -8,8 +8,8 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
-  color: #29332f;
-  background: #f4f5f1;
+  color: var(--ink);
+  background: var(--page);
 }
 
 * {
@@ -41,6 +41,6 @@ a:focus-visible {
 }
 
 ::selection {
-  color: #173c31;
-  background: #cce5db;
+  color: var(--selection-ink);
+  background: var(--selection-bg);
 }
