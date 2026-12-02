@@ -6,7 +6,7 @@
 
 9×9 만다라트 보드 웹앱. 중심 목표 8개가 바깥 블록 제목과 연동되고, 64개 실천 칸을 체크해 달성률을 확인한다.
 
-- 배포: https://ninegrid.veriquest.workers.dev/
+- 배포: https://ninegrid.veriquest.kr/ (Cloudflare Workers `ninegrid`의 사용자 지정 도메인. 옛 주소 https://ninegrid.veriquest.workers.dev/ 는 끄지 않는다: 옛 주소의 보드를 새 주소로 넘기는 이사 안내가 여기서 돈다, `src/migrate.ts`)
 - 저장소: https://github.com/VeriQuest-repo/ninegrid
 - 프로젝트명(노션 '할 일'): `[나인그리드]`
 - 스택: React 19 + TypeScript (Vite), Tailwind CSS 4, lucide-react, html-to-image ('화면 그대로' PNG 저장. SNS용 이미지는 캔버스로 직접 그림, `src/share.ts`), vite-plugin-pwa (앱 설치·오프라인), Vitest (단위 테스트), oxlint (린트)
@@ -53,7 +53,7 @@
 
 - 서비스 이름: 나인그리드 (NineGrid)
 - 한 줄 소개: 9×9 만다라트 계획표를 브라우저에서 바로 쓰는 무료 웹앱
-- 서비스 주소: https://ninegrid.veriquest.workers.dev/
+- 서비스 주소: https://ninegrid.veriquest.kr/
 - 노션 '프로젝트' 값: 나인그리드
 - 게시처: 네이버 블로그 "NineGrid (나인그리드)" 카테고리
 - 독자: 나인그리드 사용자. worklog의 "사용자에게 보이는 변화"를 중심으로 쓴다.
@@ -82,6 +82,7 @@
 - 한국어·영어·일본어·중국어(간체)
 - 좁은 화면에서는 보조 버튼이 "더보기"(⋯) 메뉴에 들어감
 - 화면 아래 후원 링크("도움이 됐다면, 커피 한 잔")와 베리퀘스트 블로그·인스타그램·스레드 링크
+- 옛 주소(ninegrid.veriquest.workers.dev)에서 "보드 가지고 새 주소로 가기"로 보드를 새 주소로 옮기기
 - 회원가입·광고 없음, 설치 없이 브라우저에서 바로 사용 가능(원하면 앱으로 설치)
 
 ### 이미지
