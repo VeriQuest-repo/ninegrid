@@ -1,4 +1,4 @@
-import { type ComponentType, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { type ComponentType, useEffect, useEffectEvent, useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -86,6 +86,16 @@ import {
 import { detectLanguage, getTranslation, isLanguage, type Language } from './i18n'
 import { SAMPLE_IDS, getSampleInfo, loadSampleCells, type SampleId } from './samples'
 import { usePwa } from './pwa'
+import {
+  MIGRATE_HASH_PREFIX,
+  NEW_HOST,
+  NEW_ORIGIN,
+  decodeMigration,
+  encodeMigration,
+  isOldHost,
+  migrationUrl,
+  withoutExistingBoards,
+} from './migrate'
 import {
   THEME_CHOICES,
   baseThemeOf,
@@ -351,6 +361,9 @@ function App() {
     readBackupMeta(anyBoardHasContent(initialState.data.boards)),
   )
   const [now, setNow] = useState(() => Date.now())
+  // 옛 주소(workers.dev)로 열었는지 (#53)
+  const [onOldHost] = useState(() => isOldHost(window.location.hostname))
+  const [isMoving, setIsMoving] = useState(false)
   // 보드(cells) 히스토리. 보드마다 따로 두고(#10), 메모리에만 두고 저장하지 않는다. (#5)
   const [histories, setHistories] = useState<Record<string, History<BoardCell[]>>>({})
   const history = histories[currentBoard.id] ?? EMPTY_HISTORY
@@ -415,8 +428,10 @@ function App() {
     backupMeta.dirtySince !== null && anyBoardHasContent(boards)
   const atBoardLimit = boards.length >= MAX_BOARDS
   const reminderBase = backupMeta.lastBackupAt ?? backupMeta.dirtySince
-  const showStorageNotice = !backupMeta.storageNoticeSeen
+  // 옛 주소에서는 이사 안내만 보여 준다. (#53)
+  const showStorageNotice = !onOldHost && !backupMeta.storageNoticeSeen
   const showBackupReminder =
+    !onOldHost &&
     !showStorageNotice &&
     hasUnsavedChanges &&
     !backupMeta.remindersOff &&
@@ -1425,6 +1440,88 @@ function App() {
     setActiveCells(INITIAL_ACTIVE_CELLS)
   }
 
+  // 옛 주소에서 넘겨받은 보드 (#53)
+  // - 이 주소의 보드가 비어 있으면 옮겨 온 보드·테마·언어로 채운다.
+  // - 이미 보드가 있으면 지우지 않고, 아직 없는 보드만 추가한다.
+  function receiveMigration(backup: ParsedBackup | null) {
+    if (backup === null) {
+      showNotice({ message: t.moveInvalid, kind: 'error' })
+      return
+    }
+    if (!anyBoardHasContent(boards)) {
+      const moved = boardsFromBackup(backup, boards, t.defaultBoardName)
+      const movedLanguage = backup.language ?? language
+      const movedData: AppData = {
+        boards: moved,
+        currentBoardId: moved[backup.currentIndex]?.id ?? moved[0].id,
+        theme: backup.theme ?? theme,
+        colorTheme: backup.theme ? backup.colorTheme : colorTheme,
+        language: movedLanguage,
+      }
+      if (!commitBoards(movedData)) {
+        return
+      }
+      setHistories({})
+      resetView()
+      showNotice({ message: getTranslation(movedLanguage).movedIn(moved.length), kind: 'success' })
+      return
+    }
+
+    const fresh = withoutExistingBoards(backup, boards)
+    if (fresh.boards.length === 0) {
+      showNotice({ message: t.movedAlready, kind: 'success' })
+      return
+    }
+    if (boards.length + fresh.boards.length > MAX_BOARDS) {
+      showNotice({ message: t.boardLimit(MAX_BOARDS), kind: 'error' })
+      return
+    }
+    const added = boardsFromBackup(fresh, boards, t.defaultBoardName)
+    if (
+      !commitBoards({
+        ...appData,
+        boards: [...boards, ...added],
+        currentBoardId: added[fresh.currentIndex]?.id ?? added[0].id,
+      })
+    ) {
+      return
+    }
+    resetView()
+    showNotice({ message: t.movedIn(added.length), kind: 'success' })
+  }
+
+  const onMigrationReceived = useEffectEvent(receiveMigration)
+  // 새 주소 이사 (#53)
+  // - 옛 주소: 보드에 쓴 내용이 없으면 옮길 것이 없으므로 바로 새 주소로 보낸다.
+  // - 새 주소: 옛 주소가 # 뒤에 담아 넘긴 보드를 받는다. 주소창에서는 바로 지운다.
+  useEffect(() => {
+    if (onOldHost) {
+      if (!anyBoardHasContent(initialState.data.boards)) {
+        window.location.replace(`${NEW_ORIGIN}/`)
+      }
+      return
+    }
+    const { hash, pathname, search } = window.location
+    if (!hash.startsWith(MIGRATE_HASH_PREFIX)) {
+      return
+    }
+    window.history.replaceState(null, '', pathname + search)
+    void decodeMigration(hash).then(onMigrationReceived)
+  }, [initialState, onOldHost])
+
+  // 옛 주소의 전체 보드를 새 주소로 넘긴다. (#53)
+  async function moveToNewAddress() {
+    endTextEditSession()
+    setIsMoving(true)
+    try {
+      const payload = await encodeMigration(buildBackup(appData, 'all'))
+      window.location.assign(migrationUrl(payload))
+    } catch {
+      setIsMoving(false)
+      showNotice({ message: t.moveFailed, kind: 'error' })
+    }
+  }
+
   // ---- 여러 보드 (#10) ----
 
   function openBoardsDialog() {
@@ -2040,6 +2137,30 @@ function App() {
           </div>
         </div>
       </header>
+
+      {onOldHost && (
+        <section
+          aria-label={t.moveLabel}
+          className="backup-banner backup-banner--warning"
+          role="status"
+        >
+          <Info aria-hidden="true" className="backup-banner__icon" size={16} />
+          <p className="backup-banner__message">{t.moveNotice(NEW_HOST)}</p>
+          <div className="backup-banner__actions">
+            <button
+              className="banner-button banner-button--primary"
+              disabled={isMoving}
+              onClick={() => void moveToNewAddress()}
+              type="button"
+            >
+              {t.moveNow}
+            </button>
+            <button className="banner-button" onClick={downloadBackup} type="button">
+              {t.backupNow}
+            </button>
+          </div>
+        </section>
+      )}
 
       {pwa.needRefresh && (
         <section

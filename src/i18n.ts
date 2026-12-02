@@ -134,6 +134,13 @@ export type Translation = {
   storageNoticeLabel: string
   storageNotice: string
   storageNoticeConfirm: string
+  moveLabel: string
+  moveNotice: (host: string) => string
+  moveNow: string
+  moveFailed: string
+  movedIn: (count: number) => string
+  movedAlready: string
+  moveInvalid: string
   backupReminderLabel: string
   backupReminderNever: string
   backupReminderStale: (days: number) => string
@@ -366,6 +373,14 @@ export const translations: Record<Language, Translation> = {
     storageNotice:
       '보드는 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 중요한 내용은 JSON으로 백업하세요.',
     storageNoticeConfirm: '확인',
+    moveLabel: '새 주소 안내',
+    moveNotice: (host) =>
+      `나인그리드가 새 주소 ${host}로 이사했어요. 버튼을 누르면 이 브라우저의 보드를 그대로 가지고 가요. 이 주소의 보드는 지우지 않아요. 앱으로 설치했다면 새 주소에서 다시 설치해 주세요.`,
+    moveNow: '보드 가지고 새 주소로 가기',
+    moveFailed: '보드를 넘기지 못했어요. JSON 백업 파일을 받아 새 주소에서 복원해 주세요.',
+    movedIn: (count) => `옛 주소의 보드 ${count}개를 옮겨 왔어요.`,
+    movedAlready: '옛 주소의 보드는 이미 모두 옮겨져 있어요.',
+    moveInvalid: '옛 주소에서 넘겨받은 보드를 읽지 못했어요. 옛 주소에서 JSON 백업 파일을 받아 복원해 주세요.',
     backupReminderLabel: '백업 알림',
     backupReminderNever: '아직 보드를 백업한 적이 없어요. JSON 파일로 백업해 두세요.',
     backupReminderStale: (days) =>
@@ -600,6 +615,14 @@ export const translations: Record<Language, Translation> = {
     storageNotice:
       'Your board is saved only in this browser. Clearing browser data will erase it, so back up important boards as JSON.',
     storageNoticeConfirm: 'Got it',
+    moveLabel: 'New address',
+    moveNotice: (host) =>
+      `NineGrid has moved to ${host}. Press the button to take this browser's boards with you. Your boards here won't be deleted. If you installed the app, please install it again from the new address.`,
+    moveNow: 'Take my boards to the new address',
+    moveFailed: "Couldn't move your boards. Download a JSON backup and restore it at the new address.",
+    movedIn: (count) => `Moved ${count} ${count === 1 ? 'board' : 'boards'} from the old address.`,
+    movedAlready: 'All boards from the old address are already here.',
+    moveInvalid: "Couldn't read the boards from the old address. Download a JSON backup there and restore it here.",
     backupReminderLabel: 'Backup reminder',
     backupReminderNever: "You haven't backed up your board yet. Save a JSON backup to keep it safe.",
     backupReminderStale: (days) =>
@@ -834,6 +857,14 @@ export const translations: Record<Language, Translation> = {
     storageNotice:
       'ボードはこのブラウザにのみ保存されます。ブラウザのデータを消すと失われるため、大切な内容はJSONでバックアップしてください。',
     storageNoticeConfirm: 'OK',
+    moveLabel: '新しいアドレスのお知らせ',
+    moveNotice: (host) =>
+      `NineGridは新しいアドレス ${host} に引っ越しました。ボタンを押すと、このブラウザのボードをそのまま持っていけます。このアドレスのボードは削除しません。アプリとしてインストールした場合は、新しいアドレスで再インストールしてください。`,
+    moveNow: 'ボードを持って新しいアドレスへ',
+    moveFailed: 'ボードを移せませんでした。JSONバックアップをダウンロードし、新しいアドレスで復元してください。',
+    movedIn: (count) => `古いアドレスのボード${count}個を移しました。`,
+    movedAlready: '古いアドレスのボードはすべて移行済みです。',
+    moveInvalid: '古いアドレスから受け取ったボードを読み込めませんでした。古いアドレスでJSONバックアップをダウンロードして復元してください。',
     backupReminderLabel: 'バックアップのお知らせ',
     backupReminderNever: 'まだボードをバックアップしていません。JSONファイルで保存しておきましょう。',
     backupReminderStale: (days) =>
@@ -1066,6 +1097,14 @@ export const translations: Record<Language, Translation> = {
     storageNotice:
       '看板只保存在当前浏览器中。清除浏览器数据后将会丢失，重要内容请导出 JSON 备份。',
     storageNoticeConfirm: '知道了',
+    moveLabel: '新网址通知',
+    moveNotice: (host) =>
+      `NineGrid 已搬到新网址 ${host}。点击按钮即可带上此浏览器中的看板。此网址的看板不会被删除。如果你安装了应用，请在新网址重新安装。`,
+    moveNow: '带上看板前往新网址',
+    moveFailed: '未能迁移看板。请下载 JSON 备份，并在新网址恢复。',
+    movedIn: (count) => `已从旧网址迁移 ${count} 个看板。`,
+    movedAlready: '旧网址的看板已全部迁移过来。',
+    moveInvalid: '无法读取从旧网址传来的看板。请在旧网址下载 JSON 备份后在此恢复。',
     backupReminderLabel: '备份提醒',
     backupReminderNever: '你还没有备份过看板。建议导出 JSON 文件保存。',
     backupReminderStale: (days) => `距离上次备份已过 ${days} 天，且有尚未备份的更改。`,

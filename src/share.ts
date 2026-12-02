@@ -18,7 +18,7 @@ export const SHARE_SIZES: Record<ShareFormat, { width: number; height: number }>
 }
 
 export const SHARE_PIXEL_RATIO = 2
-export const SHARE_SITE = 'ninegrid.veriquest.workers.dev'
+export const SHARE_SITE = 'ninegrid.veriquest.kr'
 
 // 바깥 여백·머리글·바닥글 높이. 정사각형은 세로가 짧아 보드를 크게 두려고 조금 줄인다.
 const FRAME: Record<ShareFormat, { padding: number; header: number; footer: number }> = {
