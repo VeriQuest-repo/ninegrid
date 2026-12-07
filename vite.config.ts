@@ -87,8 +87,12 @@ export default defineConfig(({ mode }) => {
             'maskable-icon-*.png',
             'apple-touch-icon-*.png',
           ],
+          // 검색엔진 소유 확인 파일(#58)은 앱 셸이 아니므로 미리 캐시하지 않는다.
+          globIgnores: ['naver*.html'],
           cleanupOutdatedCaches: true,
           navigateFallback: '/index.html',
+          // 소유 확인 파일·robots.txt는 Service Worker가 있어도 앱 첫 화면으로 넘기지 않고 실제 파일을 연다.
+          navigateFallbackDenylist: [/^\/naver[0-9a-f]+\.html$/, /^\/robots\.txt$/],
         },
       }),
     ],
