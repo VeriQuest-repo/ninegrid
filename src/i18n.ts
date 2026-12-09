@@ -141,6 +141,8 @@ export type Translation = {
   movedIn: (count: number) => string
   movedAlready: string
   moveInvalid: string
+  oldAppLabel: string
+  oldAppNotice: (host: string) => string
   backupReminderLabel: string
   backupReminderNever: string
   backupReminderStale: (days: number) => string
@@ -380,6 +382,9 @@ export const translations: Record<Language, Translation> = {
     moveFailed: '보드를 넘기지 못했어요. JSON 백업 파일을 받아 새 주소에서 복원해 주세요.',
     movedIn: (count) => `옛 주소의 보드 ${count}개를 옮겨 왔어요.`,
     movedAlready: '옛 주소의 보드는 이미 모두 옮겨져 있어요.',
+    oldAppLabel: '앱 다시 설치 안내',
+    oldAppNotice: (host) =>
+      `옛 주소에서 설치한 앱으로 열었어요. 이 앱은 다시 열 때 옛 주소로 돌아갈 수 있어요. 지금 백업을 받은 뒤, 사파리 같은 브라우저에서 ${host}를 열어 앱을 다시 설치하고 새 앱에서 'JSON 백업 복원'으로 불러와 주세요. 옛 앱은 새 앱에서 보드를 확인한 다음에 지워 주세요.`,
     moveInvalid: '옛 주소에서 넘겨받은 보드를 읽지 못했어요. 옛 주소에서 JSON 백업 파일을 받아 복원해 주세요.',
     backupReminderLabel: '백업 알림',
     backupReminderNever: '아직 보드를 백업한 적이 없어요. JSON 파일로 백업해 두세요.',
@@ -622,6 +627,9 @@ export const translations: Record<Language, Translation> = {
     moveFailed: "Couldn't move your boards. Download a JSON backup and restore it at the new address.",
     movedIn: (count) => `Moved ${count} ${count === 1 ? 'board' : 'boards'} from the old address.`,
     movedAlready: 'All boards from the old address are already here.',
+    oldAppLabel: 'Reinstall the app',
+    oldAppNotice: (host) =>
+      `You opened NineGrid from an app installed at the old address, which may reopen at the old address. Back up now, then open ${host} in a browser such as Safari, install the app again, and use 'Restore JSON backup' in the new app. Remove the old app only after you see your boards in the new one.`,
     moveInvalid: "Couldn't read the boards from the old address. Download a JSON backup there and restore it here.",
     backupReminderLabel: 'Backup reminder',
     backupReminderNever: "You haven't backed up your board yet. Save a JSON backup to keep it safe.",
@@ -864,6 +872,9 @@ export const translations: Record<Language, Translation> = {
     moveFailed: 'ボードを移せませんでした。JSONバックアップをダウンロードし、新しいアドレスで復元してください。',
     movedIn: (count) => `古いアドレスのボード${count}個を移しました。`,
     movedAlready: '古いアドレスのボードはすべて移行済みです。',
+    oldAppLabel: 'アプリの再インストールのお知らせ',
+    oldAppNotice: (host) =>
+      `古いアドレスでインストールしたアプリで開いています。このアプリは次に開いたとき古いアドレスに戻ることがあります。今すぐバックアップしてから、Safariなどのブラウザで${host}を開いてアプリをもう一度インストールし、新しいアプリで「JSONバックアップを復元」から読み込んでください。古いアプリは新しいアプリでボードを確認してから削除してください。`,
     moveInvalid: '古いアドレスから受け取ったボードを読み込めませんでした。古いアドレスでJSONバックアップをダウンロードして復元してください。',
     backupReminderLabel: 'バックアップのお知らせ',
     backupReminderNever: 'まだボードをバックアップしていません。JSONファイルで保存しておきましょう。',
@@ -1104,6 +1115,9 @@ export const translations: Record<Language, Translation> = {
     moveFailed: '未能迁移看板。请下载 JSON 备份，并在新网址恢复。',
     movedIn: (count) => `已从旧网址迁移 ${count} 个看板。`,
     movedAlready: '旧网址的看板已全部迁移过来。',
+    oldAppLabel: '重新安装应用提示',
+    oldAppNotice: (host) =>
+      `你正在使用从旧网址安装的应用，下次打开时可能会回到旧网址。请先立即备份，然后在 Safari 等浏览器中打开 ${host}，重新安装应用，并在新应用中通过“恢复 JSON 备份”导入。请在新应用中确认看板后再删除旧应用。`,
     moveInvalid: '无法读取从旧网址传来的看板。请在旧网址下载 JSON 备份后在此恢复。',
     backupReminderLabel: '备份提醒',
     backupReminderNever: '你还没有备份过看板。建议导出 JSON 文件保存。',
