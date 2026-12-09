@@ -89,11 +89,15 @@ import { usePwa } from './pwa'
 import {
   MIGRATE_HASH_PREFIX,
   NEW_HOST,
-  NEW_ORIGIN,
   decodeMigration,
   encodeMigration,
+  forwardUrl,
   isOldHost,
-  migrationUrl,
+  isStandaloneApp,
+  MOVED_KEY,
+  movedFingerprint,
+  shouldForwardFromOldHost,
+  splitForwardHash,
   withoutExistingBoards,
 } from './migrate'
 import {
@@ -306,6 +310,15 @@ function readBackupMeta(hasContent: boolean): BackupMeta {
   return meta
 }
 
+// 옛 주소에서 이사할 때 남긴 보드 지문 (#61)
+function readMovedFingerprint() {
+  try {
+    return storage.getItem(MOVED_KEY)
+  } catch {
+    return null
+  }
+}
+
 // 저장된 보드 목록을 읽는다. 이전 버전(단일 보드)의 데이터는 첫 번째 보드로 옮긴다. (#10)
 function readInitialState(): { data: AppData; notice: Notice | null } {
   const detected = detectLanguage()
@@ -364,6 +377,10 @@ function App() {
   // 옛 주소(workers.dev)로 열었는지 (#53)
   const [onOldHost] = useState(() => isOldHost(window.location.hostname))
   const [isMoving, setIsMoving] = useState(false)
+  // 옛 주소에서 설치한 앱으로 새 주소에 들어왔는지 (#61). 새 주소에서 다시 설치하라고 안내한다.
+  const [fromOldApp, setFromOldApp] = useState(
+    () => !isOldHost(window.location.hostname) && splitForwardHash(window.location.hash).fromOldApp,
+  )
   // 보드(cells) 히스토리. 보드마다 따로 두고(#10), 메모리에만 두고 저장하지 않는다. (#5)
   const [histories, setHistories] = useState<Record<string, History<BoardCell[]>>>({})
   const history = histories[currentBoard.id] ?? EMPTY_HISTORY
@@ -428,8 +445,8 @@ function App() {
     backupMeta.dirtySince !== null && anyBoardHasContent(boards)
   const atBoardLimit = boards.length >= MAX_BOARDS
   const reminderBase = backupMeta.lastBackupAt ?? backupMeta.dirtySince
-  // 옛 주소에서는 이사 안내만 보여 준다. (#53)
-  const showStorageNotice = !onOldHost && !backupMeta.storageNoticeSeen
+  // 옛 주소에서는 이사 안내만 보여 준다. (#53) 옛 앱 다시 설치 안내가 있으면 그것만 보여 준다. (#61)
+  const showStorageNotice = !onOldHost && !fromOldApp && !backupMeta.storageNoticeSeen
   const showBackupReminder =
     !onOldHost &&
     !showStorageNotice &&
@@ -1494,19 +1511,30 @@ function App() {
   // 새 주소 이사 (#53)
   // - 옛 주소: 보드에 쓴 내용이 없으면 옮길 것이 없으므로 바로 새 주소로 보낸다.
   // - 새 주소: 옛 주소가 # 뒤에 담아 넘긴 보드를 받는다. 주소창에서는 바로 지운다.
+  // - 옛 주소: 이사한 뒤 옛 주소의 보드가 그대로면 이미 옮긴 것이므로 바로 새 주소로 보낸다. (#61)
+  // - 옛 주소에서 설치한 앱으로 열었으면 새 주소에 표시를 붙여 넘긴다. (#61)
   useEffect(() => {
     if (onOldHost) {
-      if (!anyBoardHasContent(initialState.data.boards)) {
-        window.location.replace(`${NEW_ORIGIN}/`)
+      if (
+        shouldForwardFromOldHost(
+          initialState.data.boards,
+          readMovedFingerprint(),
+          window.location.search,
+        )
+      ) {
+        window.location.replace(forwardUrl(null, isStandaloneApp()))
       }
       return
     }
     const { hash, pathname, search } = window.location
-    if (!hash.startsWith(MIGRATE_HASH_PREFIX)) {
+    const { migrateHash, fromOldApp: openedFromOldApp } = splitForwardHash(hash)
+    if (!migrateHash.startsWith(MIGRATE_HASH_PREFIX) && !openedFromOldApp) {
       return
     }
     window.history.replaceState(null, '', pathname + search)
-    void decodeMigration(hash).then(onMigrationReceived)
+    if (migrateHash.startsWith(MIGRATE_HASH_PREFIX)) {
+      void decodeMigration(migrateHash).then(onMigrationReceived)
+    }
   }, [initialState, onOldHost])
 
   // 옛 주소의 전체 보드를 새 주소로 넘긴다. (#53)
@@ -1515,7 +1543,13 @@ function App() {
     setIsMoving(true)
     try {
       const payload = await encodeMigration(buildBackup(appData, 'all'))
-      window.location.assign(migrationUrl(payload))
+      // 다음에 옛 주소를 열었을 때 보드가 그대로면 바로 새 주소로 보내도록 지문을 남긴다. (#61)
+      try {
+        storage.setItem(MOVED_KEY, movedFingerprint(boards))
+      } catch {
+        // 남기지 못해도 이사는 계속한다. 다음에 옛 주소를 열면 안내가 다시 보일 뿐이다.
+      }
+      window.location.assign(forwardUrl(payload, isStandaloneApp()))
     } catch {
       setIsMoving(false)
       showNotice({ message: t.moveFailed, kind: 'error' })
@@ -2157,6 +2191,29 @@ function App() {
             </button>
             <button className="banner-button" onClick={downloadBackup} type="button">
               {t.backupNow}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {fromOldApp && (
+        <section
+          aria-label={t.oldAppLabel}
+          className="backup-banner backup-banner--warning"
+          role="status"
+        >
+          <Info aria-hidden="true" className="backup-banner__icon" size={16} />
+          <p className="backup-banner__message">{t.oldAppNotice(NEW_HOST)}</p>
+          <div className="backup-banner__actions">
+            <button
+              className="banner-button banner-button--primary"
+              onClick={downloadBackup}
+              type="button"
+            >
+              {t.backupNow}
+            </button>
+            <button className="banner-button" onClick={() => setFromOldApp(false)} type="button">
+              {t.storageNoticeConfirm}
             </button>
           </div>
         </section>

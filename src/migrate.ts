@@ -3,7 +3,7 @@
 // 옛 주소에서 전체 백업과 같은 내용을 새 주소의 # 뒤에 담아 넘긴다. # 뒤는 서버로 보내지 않는다.
 // React에 의존하지 않고 src/migrate.test.ts로 동작을 고정한다.
 import type { BoardRecord, ParsedBackup } from './boards'
-import { parseBackupFile } from './boards'
+import { anyBoardHasContent, parseBackupFile } from './boards'
 
 export const OLD_HOST = 'ninegrid.veriquest.workers.dev'
 export const NEW_ORIGIN = 'https://ninegrid.veriquest.kr'
@@ -78,7 +78,7 @@ export async function decodeMigration(hash: string): Promise<ParsedBackup | null
 }
 
 export function migrationUrl(payload: string) {
-  return `${NEW_ORIGIN}/${MIGRATE_HASH_PREFIX}${payload}`
+  return forwardUrl(payload, false)
 }
 
 function sameBoard(
@@ -99,4 +99,73 @@ export function withoutExistingBoards(backup: ParsedBackup, existing: BoardRecor
     boards,
     currentIndex: Math.max(0, boards.indexOf(current)),
   }
+}
+
+// ---- 이사한 뒤 옛 주소를 다시 열었을 때 (#61) ----
+// 옛 주소에서 설치한 홈 화면 앱(PWA)은 시작 주소가 옛 주소라, 새 주소로 넘어간 뒤에도
+// iOS가 앱을 다시 띄우면(파일 저장 창을 거친 뒤 등) 옛 주소로 열린다.
+// 이사할 때 넘긴 보드의 지문을 옛 주소에 남겨 두고, 옛 주소의 보드가 그대로면 바로 새 주소로 보낸다.
+// 이사한 뒤 옛 주소에서 보드를 고쳤으면 지문이 달라지므로 지금처럼 이사 안내를 보여 준다.
+
+// 옛 주소의 localStorage에만 생기는 키. 값은 movedFingerprint의 결과
+export const MOVED_KEY = 'ninegrid-moved-v1'
+// 옛 주소에서 설치한 앱으로 열었다는 표시. # 뒤에 붙여 새 주소로 넘긴다.
+export const FROM_OLD_APP = 'old-app'
+const FROM_OLD_APP_SUFFIX = `&${FROM_OLD_APP}`
+// 옛 주소에 머무르고 싶을 때(문의 대응용) 주소 뒤에 ?stay 를 붙이면 자동으로 넘기지 않는다.
+const STAY_PARAM = 'stay'
+
+// 보드 이름과 칸만 본다. 진척 기록·시각은 열기만 해도 바뀔 수 있어 넣지 않는다.
+export function movedFingerprint(boards: Pick<BoardRecord, 'name' | 'cells'>[]) {
+  const text = JSON.stringify(boards.map((board) => [board.name, board.cells]))
+  // FNV-1a 32비트. 내용 비교용이며 보안 용도가 아니다.
+  let hash = 0x811c9dc5
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return `${text.length.toString(36)}-${(hash >>> 0).toString(36)}`
+}
+
+// 옛 주소를 열었을 때 새 주소로 바로 보낼지
+// - 보드에 쓴 내용이 없으면 옮길 것이 없으므로 보낸다. (#53)
+// - 이사한 뒤 보드가 그대로면 이미 옮겼으므로 보낸다. (#61)
+export function shouldForwardFromOldHost(
+  boards: BoardRecord[],
+  movedValue: string | null,
+  search: string,
+) {
+  if (new URLSearchParams(search).has(STAY_PARAM)) {
+    return false
+  }
+  if (!anyBoardHasContent(boards)) {
+    return true
+  }
+  return movedValue !== null && movedValue === movedFingerprint(boards)
+}
+
+// 옛 주소에서 새 주소로 넘길 때의 # 뒤 값
+// - payload가 있으면 '#migrate=<값>', 없으면 '' (보드를 넘기지 않음)
+// - 홈 화면 앱으로 열었으면 '&old-app'(값이 없으면 '#old-app')을 붙인다.
+export function forwardUrl(payload: string | null, fromApp: boolean) {
+  const base = payload === null ? '' : `${MIGRATE_HASH_PREFIX}${payload}`
+  const app = fromApp ? (base ? FROM_OLD_APP_SUFFIX : `#${FROM_OLD_APP}`) : ''
+  return `${NEW_ORIGIN}/${base}${app}`
+}
+
+// 새 주소에서 # 값을 나눈다: 넘겨받은 보드 부분과 옛 앱 표시
+export function splitForwardHash(hash: string) {
+  if (hash === `#${FROM_OLD_APP}`) {
+    return { migrateHash: '', fromOldApp: true }
+  }
+  if (hash.startsWith(MIGRATE_HASH_PREFIX) && hash.endsWith(FROM_OLD_APP_SUFFIX)) {
+    return { migrateHash: hash.slice(0, -FROM_OLD_APP_SUFFIX.length), fromOldApp: true }
+  }
+  return { migrateHash: hash, fromOldApp: false }
+}
+
+// 홈 화면 앱(standalone)으로 열었는지. iOS 사파리는 navigator.standalone을 쓴다.
+export function isStandaloneApp(win: Window = window) {
+  const iosStandalone = (win.navigator as Navigator & { standalone?: boolean }).standalone === true
+  return iosStandalone || win.matchMedia?.('(display-mode: standalone)').matches === true
 }
