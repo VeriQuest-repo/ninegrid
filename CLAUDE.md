@@ -14,6 +14,8 @@
 
 ## 명령어
 
+Node 버전은 `.nvmrc`(26) 한 곳에서 정한다. CI와 Cloudflare 배포 빌드도 이 파일을 읽는다. 맥에서는 새 터미널에서 먼저 `nvm use`를 실행한다.
+
 - `npm run dev` — 개발 서버 실행
 - `npm run build` — 빌드
 - `npm run lint` — 린트
