@@ -86,6 +86,6 @@
 - 회원가입·광고 없음, 설치 없이 브라우저에서 바로 사용 가능(원하면 앱으로 설치)
 
 ### 이미지
-- 저장 폴더: `~/Documents/ninegrid/images/ninegrid-blog-YYYY-MM-DD/` (주간 글은 대상 기간의 마지막 날짜, 그 밖의 글은 만든 날짜). 폴더가 없으면 만든다.
+- 저장 폴더: 구글 드라이브 `베리퀘스트/5_블로그/ninegrid/images/ninegrid-blog-YYYY-MM-DD/` (주간 글은 대상 기간의 마지막 날짜, 그 밖의 글은 만든 날짜). 폴더가 없으면 만든다. 맥에서는 드라이브 데스크톱 앱이 연결한 `~/Library/CloudStorage/GoogleDrive-<계정>/내 드라이브/` 아래에서 찾는다.
 - 회사 블로그 원문용 이미지는 veriquest-site의 `public/images/blog/<글 파일 이름>/`에도 넣는다(그로스가 글 PR에서).
 - 앱을 로컬에서 띄워(`npm run dev`) 예시 보드를 채우고 캡처한다. 실제 화면 문구(i18n.ts의 ko)와 라이트 테마를 기본으로 한다.
