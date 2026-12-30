@@ -1,0 +1,324 @@
+/* 미니멀 테마의 모양 (#69)
+   <html data-style="minimal">일 때만 적용한다. 색은 App.css의 minimal·minimalDark 변수 블록에 있다.
+   화면에만 적용하고 인쇄 모양은 바꾸지 않는다. */
+@media screen {
+  :root[data-style='minimal'] {
+    /* 글꼴: 세리프 대신 본문과 같은 고딕 */
+    .brand-name,
+    .sample-dialog__header h2,
+    .overview h1,
+    .progress-percent,
+    .block-number {
+      font-family: inherit;
+    }
+
+    /* 상단 */
+    .topbar {
+      border-bottom-color: transparent;
+    }
+
+    .brand-mark {
+      transform: none;
+    }
+
+    .brand-mark span:nth-child(5) {
+      background: var(--ink);
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-name span {
+      color: inherit;
+      font-weight: inherit;
+    }
+
+    /* 버튼: 테두리 없이 두고, 마우스를 올리면 옅은 회색 */
+    .toolbar-button,
+    .icon-button,
+    .language-picker select,
+    .board-switcher__button,
+    .focus-nav-button {
+      border-color: transparent;
+      border-radius: 5px;
+      background: transparent;
+    }
+
+    .toolbar-button:hover,
+    .icon-button:not(:disabled):hover,
+    .language-picker select:hover,
+    .board-switcher__button:hover,
+    .focus-nav-button:hover {
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .icon-button--reset:not(:disabled):hover {
+      color: var(--danger);
+    }
+
+    .toolbar-button--focus {
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .toolbar-button--focus.is-active {
+      color: var(--on-accent);
+      background: var(--accent-strong);
+    }
+
+    .toolbar-divider {
+      background: transparent;
+    }
+
+    .board-switcher__button {
+      margin-left: -6px;
+      padding-inline: 6px;
+    }
+
+    .board-switcher__button > svg,
+    .board-icon,
+    .backup-banner__icon {
+      color: var(--muted);
+    }
+
+    .banner-button {
+      border-radius: 5px;
+    }
+
+    /* 안내 줄과 제목 */
+    .backup-banner {
+      border-color: transparent;
+      border-radius: 4px;
+    }
+
+    .backup-banner--info {
+      background: var(--surface-soft);
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+
+    .overview h1 {
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .overview h1 span,
+    .progress-percent {
+      color: var(--ink);
+    }
+
+    .progress-card {
+      border-color: transparent;
+      border-radius: 4px;
+      background: var(--surface-soft);
+    }
+
+    .insight-card {
+      border-radius: 4px;
+    }
+
+    .progress-track,
+    .block-meter:not(.block-meter--empty) {
+      border-radius: 2px;
+    }
+
+    .board-icon {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .sample-dialog {
+      border-radius: 8px;
+    }
+
+    .sample-option,
+    .board-list__item,
+    .toolbar-more__menu {
+      border-radius: 6px;
+    }
+
+    /* 보드: 카드 대신 표. 칸을 붙이고 사이에 얇은 선 하나만 둔다.
+       선은 칸 테두리가 아니라 1px 간격으로 비치는 표 배경색이다. */
+    .mandala-board {
+      gap: 14px 16px;
+    }
+
+    .mandala-block {
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .mandala-block__heading {
+      padding-inline: 1px;
+    }
+
+    .block-title {
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .mandala-block__cells {
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--line);
+    }
+
+    .mandala-block--selected .mandala-block__cells {
+      border-color: var(--faint);
+    }
+
+    .mandala-cell {
+      padding: 6px 6px 5px;
+      border: 0;
+      border-radius: 0;
+      background: var(--surface);
+    }
+
+    .mandala-cell--subgoal,
+    .mandala-cell--synced {
+      background: var(--surface-soft);
+    }
+
+    .mandala-cell--hub {
+      background: var(--goal);
+    }
+
+    .mandala-cell--done {
+      background: var(--accent-soft);
+    }
+
+    .mandala-cell--subgoal .mandala-cell__input,
+    .mandala-cell--synced .mandala-cell__input {
+      font-weight: 600;
+    }
+
+    .mandala-cell--synced .mandala-cell__input:read-only:not(:placeholder-shown) {
+      color: var(--ink);
+      opacity: 1;
+      -webkit-text-fill-color: var(--ink);
+    }
+
+    .cell-caption--linked {
+      color: var(--faint);
+    }
+
+    .cell-check {
+      border-radius: 3px;
+    }
+
+    .cell-check:not(:disabled, [aria-pressed='true']) {
+      border-color: var(--faint);
+    }
+
+    /* 표 바깥이 잘리므로 포커스와 드래그 표시는 칸 안쪽에 그린다. */
+    .mandala-cell:has(.mandala-cell__input:focus-visible) {
+      outline-offset: -2px;
+    }
+
+    .mandala-cell__input:focus-visible {
+      outline: none;
+    }
+
+    .cell-check:focus-visible,
+    .cell-move:focus-visible {
+      outline-width: 2px;
+      outline-offset: 0;
+    }
+
+    .mandala-board--dragging .mandala-cell[data-move-cell] {
+      outline: 1px dashed var(--faint);
+      outline-offset: -2px;
+    }
+
+    .mandala-board--dragging .mandala-cell.mandala-cell--drop-target {
+      outline: 2px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    @media (max-width: 900px) {
+      .mandala-board {
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .mandala-board {
+        gap: 5px;
+      }
+
+      .mandala-block {
+        gap: 2px;
+      }
+
+      .block-title {
+        font-size: 8px;
+      }
+
+      /* 전체 보기의 작은 칸: 글자가 반쯤 잘리지 않게 한 줄(중심 목표는 두 줄)만 보인다. */
+      .board-frame:not(.board-frame--focus) {
+        .mandala-cell {
+          padding: 2px 1px 1px 3px;
+        }
+
+        .mandala-cell__input {
+          flex: 0 0 10px;
+          height: 10px;
+        }
+
+        .mandala-cell--hub {
+          justify-content: center;
+        }
+
+        .mandala-cell--hub .mandala-cell__input {
+          flex-basis: 20px;
+          height: 20px;
+        }
+
+        .mandala-cell--hub .mandala-cell__footer {
+          display: none;
+        }
+
+        /* 폭이 좁아 한두 글자만 남는 설명은 숨기고 체크 칸이 잘리지 않게 한다. */
+        .mandala-cell:not(.mandala-cell--subgoal, .mandala-cell--synced) .cell-caption {
+          display: none;
+        }
+
+        .mandala-cell__footer {
+          justify-content: flex-end;
+        }
+      }
+
+      .board-frame--focus .block-title {
+        font-size: 12px;
+      }
+
+      .board-frame--focus .mandala-cell {
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .board-frame:not(.board-frame--focus) {
+        .mandala-cell {
+          padding-block: 1px;
+        }
+
+        .mandala-cell__footer {
+          margin-top: 0;
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ import {
   parseColorTheme,
   themeChoiceOf,
   themeFieldsOf,
+  themeStyleOf,
 } from './theme'
 
 describe('테마 고르기 ↔ 저장 칸', () => {
@@ -18,10 +19,12 @@ describe('테마 고르기 ↔ 저장 칸', () => {
     expect(themeFieldsOf('dark')).toEqual({ theme: 'dark', colorTheme: null })
   })
 
-  it('계절 테마는 밝음/어두움을 theme에 함께 저장한다 (겨울만 어둡다)', () => {
+  it('계절 테마는 밝음/어두움을 theme에 함께 저장한다 (겨울·미니멀 다크만 어둡다)', () => {
     expect(themeFieldsOf('spring')).toEqual({ theme: 'light', colorTheme: 'spring' })
     expect(themeFieldsOf('winter')).toEqual({ theme: 'dark', colorTheme: 'winter' })
     expect(themeFieldsOf('sheep2027')).toEqual({ theme: 'light', colorTheme: 'sheep2027' })
+    expect(themeFieldsOf('minimal')).toEqual({ theme: 'light', colorTheme: 'minimal' })
+    expect(themeFieldsOf('minimalDark')).toEqual({ theme: 'dark', colorTheme: 'minimalDark' })
   })
 
   it('저장 칸을 다시 고른 테마로 바꾸면 같은 값이 된다', () => {
@@ -35,6 +38,11 @@ describe('테마 고르기 ↔ 저장 칸', () => {
     expect(baseThemeOf('light', 'winter')).toBe('dark')
     expect(baseThemeOf('dark', 'autumn')).toBe('light')
     expect(baseThemeOf('dark', null)).toBe('dark')
+  })
+
+  it('모양까지 바꾸는 테마는 미니멀 두 가지뿐이다 (#69)', () => {
+    expect(COLOR_THEMES.filter((name) => themeStyleOf(name) === 'minimal')).toEqual(['minimal', 'minimalDark'])
+    expect(themeStyleOf(null)).toBeNull()
   })
 
   it('모르는 값은 기본 테마(null)로 본다', () => {

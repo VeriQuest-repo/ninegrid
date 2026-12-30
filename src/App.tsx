@@ -105,6 +105,7 @@ import {
   baseThemeOf,
   themeChoiceOf,
   themeFieldsOf,
+  themeStyleOf,
   type ThemeChoice,
 } from './theme'
 import {
@@ -132,6 +133,7 @@ import {
 import { createSnapshot, getBlockProgress, localDateKey, recordSnapshot } from './progress'
 import { BlockMeter, BlockProgressList, ProgressHistoryChart } from './ProgressPanels'
 import './App.css'
+import './minimal.css'
 
 // 보드는 여러 개(#10)를 ninegrid-boards-v2 / ninegrid-board-v2:<id> 키에 저장한다. (src/boards.ts)
 // 백업 알림 상태는 보드 데이터와 분리해 별도 키에 저장한다. (#4)
@@ -475,6 +477,13 @@ function App() {
       root.dataset.colorTheme = colorTheme
     } else {
       delete root.dataset.colorTheme
+    }
+    // 모양까지 바꾸는 테마 (#69)
+    const themeStyle = themeStyleOf(colorTheme)
+    if (themeStyle) {
+      root.dataset.style = themeStyle
+    } else {
+      delete root.dataset.style
     }
     document.documentElement.lang = language === 'zh' ? 'zh-CN' : language
     document.title = t.pageTitle
