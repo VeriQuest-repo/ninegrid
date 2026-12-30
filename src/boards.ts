@@ -4,7 +4,7 @@
 // 저장 구조 (v2)
 // - ninegrid-boards-v2: 앱 설정과 보드 목록
 //   { version: 2, theme, colorTheme?, language, currentBoardId, boards: [{ id, name, createdAt, updatedAt }] }
-//   colorTheme(#43)은 계절·연도 테마. 없으면 기본 테마(theme의 라이트/다크)이고, 옛 버전은 이 칸을 무시한다.
+//   colorTheme(#43)은 계절·연도·미니멀 테마. 없으면 기본 테마(theme의 라이트/다크)이고, 옛 버전은 이 칸을 무시한다.
 // - ninegrid-board-v2:<id>: 보드별 칸 데이터와 진척 기록 { cells, history } (history는 #11에서 추가, 없으면 빈 기록)
 // - 이전 단일 보드 키(ninegrid-board-v1)는 첫 실행 때 첫 번째 보드로 옮기고, 롤백을 위해 지우지 않는다.
 import {

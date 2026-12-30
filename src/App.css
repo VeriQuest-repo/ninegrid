@@ -71,6 +71,12 @@
   --swatch-sheep2027-1: #fbf5ef;
   --swatch-sheep2027-2: #b8322a;
   --swatch-sheep2027-3: #f5e6c8;
+  --swatch-minimal-1: #ffffff;
+  --swatch-minimal-2: #1f6fb8;
+  --swatch-minimal-3: #fbf3db;
+  --swatch-minimalDark-1: #191919;
+  --swatch-minimalDark-2: #6cb0e8;
+  --swatch-minimalDark-3: #3b3222;
   --swatch-ring: rgb(0 0 0 / 14%);
 }
 
@@ -340,6 +346,92 @@
   --block-shadow: 0 2px 6px rgb(70 30 24 / 2%);
   --selection-ink: #4a1410;
   --selection-bg: #f5cdc6;
+}
+
+/* 미니멀 (#69): 흰 바탕 + 회색 선 + 파랑 강조. 색만 여기서 정하고, 모양은 minimal.css에 있다. */
+:root[data-color-theme="minimal"] {
+  --page: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #f7f7f5;
+  --ink: #37352f;
+  --muted: #65635e;
+  --faint: #6b6964;
+  --line: #e9e9e7;
+  --line-strong: #dcdbd8;
+  --accent: #1f6fb8;
+  --accent-strong: #1c69b0;
+  --accent-soft: #e9f2fa;
+  --on-accent: #ffffff;
+  --danger: #b3412f;
+  --danger-soft: #fbeceb;
+  --focus-ring: #1f6fb8;
+  --goal: #fbf3db;
+  --goal-ink: #76560f;
+  --sync: #f7f7f5;
+  --meter-track: #ededeb;
+  --meter-fill: #2f80c9;
+  --chart-line: #1f6fb8;
+  --chart-area: rgb(31 111 184 / 10%);
+  --chart-grid: #e9e9e7;
+  --shadow: 0 4px 12px rgb(15 15 15 / 8%);
+  --backdrop: rgb(15 15 15 / 45%);
+  --dialog-shadow: 0 12px 32px rgb(15 15 15 / 18%);
+  --brand-mark: #c9c8c4;
+  --brand-mark-soft: #e3e2df;
+  --accent-line: #cfe1f1;
+  --accent-border: #9cc3e4;
+  --goal-line: #efe0b4;
+  --goal-border: #c9a94f;
+  --danger-line: #ecc9c4;
+  --dot: #8f8d88;
+  --progress-start: #2f80c9;
+  --progress-end: #2f80c9;
+  --block-shadow: none;
+  --selection-ink: #37352f;
+  --selection-bg: #cce4f7;
+}
+
+/* 미니멀 다크 (#69) */
+:root[data-color-theme="minimalDark"] {
+  --page: #191919;
+  --surface: #191919;
+  --surface-soft: #222222;
+  --ink: #e0dfdc;
+  --muted: #a8a7a3;
+  --faint: #9d9c98;
+  --line: #2f2f2f;
+  --line-strong: #3d3d3d;
+  --accent: #6cb0e8;
+  --accent-strong: #7ab9ee;
+  --accent-soft: #1f2d39;
+  --on-accent: #10202e;
+  --danger: #ec9a8c;
+  --danger-soft: #3a2522;
+  --focus-ring: #7ab9ee;
+  --goal: #3b3222;
+  --goal-ink: #e6cd8c;
+  --sync: #222222;
+  --meter-track: #333333;
+  --meter-fill: #529cd8;
+  --chart-line: #6cb0e8;
+  --chart-area: rgb(108 176 232 / 14%);
+  --chart-grid: #2f2f2f;
+  --shadow: 0 4px 12px rgb(0 0 0 / 30%);
+  --backdrop: rgb(0 0 0 / 60%);
+  --dialog-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+  --brand-mark: #6b6a67;
+  --brand-mark-soft: #474643;
+  --accent-line: #2b4256;
+  --accent-border: #3f6a8e;
+  --goal-line: #544729;
+  --goal-border: #8f7a42;
+  --danger-line: #653b35;
+  --dot: #8f8e8a;
+  --progress-start: #529cd8;
+  --progress-end: #529cd8;
+  --block-shadow: none;
+  --selection-ink: #ffffff;
+  --selection-bg: #2c4f6d;
 }
 
 body {
@@ -3031,4 +3123,16 @@ body.is-dragging-cell * {
   --swatch-1: var(--swatch-sheep2027-1);
   --swatch-2: var(--swatch-sheep2027-2);
   --swatch-3: var(--swatch-sheep2027-3);
+}
+
+.theme-swatch--minimal {
+  --swatch-1: var(--swatch-minimal-1);
+  --swatch-2: var(--swatch-minimal-2);
+  --swatch-3: var(--swatch-minimal-3);
+}
+
+.theme-swatch--minimalDark {
+  --swatch-1: var(--swatch-minimalDark-1);
+  --swatch-2: var(--swatch-minimalDark-2);
+  --swatch-3: var(--swatch-minimalDark-3);
 }
